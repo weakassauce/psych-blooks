@@ -1,0 +1,2568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Psych Blooks — AP Psych Study Games</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: -apple-system, "SF Pro Display", BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #0a0a1e;
+    color: #f0f0ff;
+    user-select: none;
+    overflow-x: hidden;
+  }
+
+  /* ============ BACKGROUND ============ */
+  #bg {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(124,58,237,0.25), transparent 50%),
+      radial-gradient(ellipse at 80% 60%, rgba(236,72,153,0.18), transparent 50%),
+      radial-gradient(ellipse at 50% 90%, rgba(59,130,246,0.2), transparent 50%),
+      linear-gradient(180deg, #0a0a1e 0%, #1a0a2e 100%);
+  }
+  #bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 10% 20%, white 50%, transparent),
+      radial-gradient(1px 1px at 30% 40%, white 50%, transparent),
+      radial-gradient(2px 2px at 50% 10%, white 50%, transparent),
+      radial-gradient(1px 1px at 70% 60%, white 50%, transparent),
+      radial-gradient(1.5px 1.5px at 85% 30%, white 50%, transparent),
+      radial-gradient(1px 1px at 15% 80%, white 50%, transparent),
+      radial-gradient(2px 2px at 95% 80%, white 50%, transparent),
+      radial-gradient(1px 1px at 45% 70%, white 50%, transparent);
+    background-size: 800px 600px;
+    opacity: 0.35;
+    animation: drift 80s linear infinite;
+  }
+  @keyframes drift { from { background-position: 0 0; } to { background-position: 800px 600px; } }
+
+  .screen { position: relative; z-index: 1; display: none; min-height: 100vh; padding: 40px 20px; }
+  .screen.active { display: block; }
+
+  /* ============ MENU ============ */
+  #menu .hero { text-align: center; max-width: 1100px; margin: 0 auto 30px; }
+  #menu h1 {
+    font-size: clamp(40px, 6.5vw, 64px);
+    font-weight: 900;
+    letter-spacing: -2.5px;
+    background: linear-gradient(90deg, #c4b5fd, #f9a8d4, #93c5fd);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 14px;
+  }
+  #menu .subtitle { font-size: 17px; color: #aab; }
+  #menu .tagline {
+    display: inline-block;
+    padding: 5px 14px;
+    background: rgba(167,139,250,0.15);
+    border: 1px solid rgba(167,139,250,0.3);
+    border-radius: 20px;
+    font-size: 11px;
+    color: #c4b5fd;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .quick-row {
+    display: flex; gap: 10px; justify-content: center;
+    margin: 24px auto 36px; flex-wrap: wrap;
+    max-width: 1100px;
+  }
+  .quick-btn {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .quick-btn:hover {
+    background: rgba(167,139,250,0.2);
+    border-color: rgba(167,139,250,0.5);
+    transform: translateY(-2px);
+  }
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 320px));
+    gap: 22px;
+    max-width: 1180px;
+    margin: 0 auto;
+    justify-content: center;
+  }
+  .game-card {
+    position: relative;
+    aspect-ratio: 1 / 1.1;
+    border-radius: 24px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .game-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 60px var(--glow);
+  }
+  .game-card .icon {
+    font-size: 78px;
+    line-height: 1;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4));
+  }
+  .game-card .game-title {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    margin-top: 8px;
+  }
+  .game-card .game-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.9);
+    line-height: 1.45;
+    margin-top: 8px;
+  }
+  .game-card .badge {
+    position: absolute; top: 16px; right: 16px;
+    padding: 4px 11px;
+    background: rgba(0,0,0,0.4);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+  }
+  .game-card .decor {
+    position: absolute;
+    font-size: 160px;
+    opacity: 0.08;
+    bottom: -40px;
+    right: -25px;
+    pointer-events: none;
+  }
+  .game-card .play-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,0,0,0.4), rgba(0,0,0,0.6));
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+    border-radius: 24px;
+  }
+  .game-card:hover .play-overlay { opacity: 1; }
+  .game-card .play-btn {
+    background: white;
+    color: #1a0a2e;
+    border-radius: 30px;
+    padding: 14px 32px;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: 1px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  }
+  .gc-classic  { --c1: #6366f1; --c2: #8b5cf6; --glow: rgba(139,92,246,0.5); }
+  .gc-doom     { --c1: #7f1d1d; --c2: #b91c1c; --glow: rgba(220,38,38,0.5); }
+  .gc-kingdom  { --c1: #be185d; --c2: #f59e0b; --glow: rgba(245,158,11,0.5); }
+  .gc-gold     { --c1: #ca8a04; --c2: #f59e0b; --glow: rgba(250,204,21,0.5); }
+  .gc-cafe     { --c1: #b45309; --c2: #db2777; --glow: rgba(219,39,119,0.5); }
+
+  /* ============ COMMON GAME UI ============ */
+  .back-btn {
+    position: fixed; top: 20px; left: 20px; z-index: 5;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .back-btn:hover { background: rgba(0,0,0,0.75); }
+  .game-container { max-width: 900px; margin: 0 auto; padding-top: 30px; }
+
+  .question-box {
+    background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(99,102,241,0.1));
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 28px;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .q-label {
+    font-size: 11px; letter-spacing: 2px;
+    text-transform: uppercase; color: #c4b5fd;
+    margin-bottom: 10px; font-weight: 700;
+  }
+  .q-text { font-size: 19px; line-height: 1.5; color: white; }
+
+  .answers-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .answer-btn {
+    background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border: 2px solid rgba(255,255,255,0.12);
+    color: white;
+    padding: 18px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    transition: all 0.15s ease;
+    line-height: 1.3;
+  }
+  .answer-btn:hover:not(:disabled) {
+    border-color: rgba(167,139,250,0.6);
+    background: linear-gradient(135deg, rgba(167,139,250,0.18), rgba(167,139,250,0.06));
+    transform: translateY(-2px);
+  }
+  .answer-btn.correct {
+    background: linear-gradient(135deg, rgba(74,222,128,0.3), rgba(34,197,94,0.2));
+    border-color: #4ade80;
+    animation: correctPulse 0.5s ease;
+  }
+  .answer-btn.wrong {
+    background: linear-gradient(135deg, rgba(248,113,113,0.3), rgba(239,68,68,0.2));
+    border-color: #f87171;
+    animation: wrongShake 0.4s ease;
+  }
+  .answer-btn:disabled { cursor: default; }
+  @keyframes correctPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+  @keyframes wrongShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .answer-letter {
+    display: inline-block;
+    width: 24px; height: 24px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 24px;
+    font-weight: 800;
+    margin-right: 10px;
+    font-size: 12px;
+  }
+
+  /* ============ CLASSIC ============ */
+  #classic .header-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 18px;
+    padding: 14px 22px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    flex-wrap: wrap; gap: 12px;
+  }
+  #classic .stat-block { display: flex; flex-direction: column; gap: 2px; }
+  #classic .mini { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #aab; }
+  #classic .big { font-size: 22px; font-weight: 800; }
+  .timer-bar { height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-bottom: 22px; }
+  .timer-fill { height: 100%; background: linear-gradient(90deg, #4ade80, #facc15, #f87171); transition: width 0.1s linear; }
+
+  /* ============ TOWER OF DOOM ============ */
+  #doom { background: radial-gradient(ellipse at center, #2d0a0a 0%, transparent 70%); }
+  .doom-stage {
+    background: linear-gradient(180deg, rgba(45,16,16,0.6), rgba(20,8,8,0.8));
+    border: 1px solid rgba(220,38,38,0.3);
+    border-radius: 22px;
+    padding: 30px;
+    margin-bottom: 22px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(220,38,38,0.15), inset 0 0 80px rgba(0,0,0,0.5);
+  }
+  .floor-banner {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #fca5a5;
+    margin-bottom: 24px;
+    font-weight: 700;
+  }
+  .fighters { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 1; }
+  .fighter { text-align: center; flex: 1; }
+  .sprite { font-size: 100px; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.6)); transition: transform 0.2s; }
+  .sprite.atk-hero { animation: atkHero 0.5s ease; }
+  .sprite.atk-enemy { animation: atkEnemy 0.5s ease; }
+  .sprite.hurt { animation: hurt 0.4s ease; }
+  @keyframes atkHero { 0%,100% { transform: translateX(0); } 50% { transform: translateX(60px) scale(1.1); } }
+  @keyframes atkEnemy { 0%,100% { transform: translateX(0); } 50% { transform: translateX(-60px) scale(1.1); } }
+  @keyframes hurt {
+    0%,100% { transform: translateX(0); filter: brightness(1) drop-shadow(0 8px 20px rgba(0,0,0,0.6)); }
+    25%,75% { transform: translateX(-7px); filter: brightness(2.5) hue-rotate(-40deg); }
+    50% { transform: translateX(7px); }
+  }
+  .fname { font-size: 14px; font-weight: 800; margin-top: 8px; letter-spacing: 0.5px; }
+  .hp-bar {
+    height: 16px;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    margin-top: 10px;
+  }
+  .hp-fill { height: 100%; transition: width 0.5s ease; }
+  .hp-fill.hero { background: linear-gradient(90deg, #22c55e, #4ade80); }
+  .hp-fill.enemy { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .hp-text {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+    text-shadow: 0 0 4px black;
+  }
+  .vs {
+    font-size: 56px; font-weight: 900;
+    background: linear-gradient(180deg, #fca5a5, #f87171);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding: 0 16px;
+  }
+  .battle-log {
+    background: rgba(0,0,0,0.4);
+    border-radius: 10px;
+    padding: 12px 18px;
+    font-size: 13px;
+    text-align: center;
+    margin-top: 22px;
+    color: #fed7aa;
+    min-height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(245,158,11,0.2);
+  }
+  .input-row { display: flex; gap: 12px; margin-top: 16px; }
+  .input-row input {
+    flex: 1;
+    background: rgba(0,0,0,0.4);
+    border: 2px solid rgba(220,38,38,0.3);
+    color: white;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
+  }
+  .input-row input:focus { border-color: #f87171; }
+  .input-row input.shake { animation: wrongShake 0.3s ease; border-color: #f87171 !important; }
+  .input-row button {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: inherit;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+  }
+  .doom-q { background: rgba(0,0,0,0.3); border: 1px solid rgba(245,158,11,0.2); border-radius: 14px; padding: 18px; }
+  .doom-q-text { font-size: 16px; line-height: 1.4; color: #fed7aa; text-align: center; }
+
+  /* ============ CRAZY KINGDOM ============ */
+  #kingdom { background: radial-gradient(ellipse at top, rgba(180,83,9,0.2) 0%, transparent 70%); }
+
+  .kingdom-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .k-stat {
+    background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(180,83,9,0.08));
+    border: 1px solid rgba(245,158,11,0.3);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+    position: relative;
+    transition: transform 0.2s ease;
+  }
+  .k-stat.bump { animation: statBump 0.5s ease; }
+  .k-stat.bump.up { background: linear-gradient(135deg, rgba(74,222,128,0.3), rgba(34,197,94,0.15)); }
+  .k-stat.bump.down { background: linear-gradient(135deg, rgba(248,113,113,0.3), rgba(239,68,68,0.15)); }
+  @keyframes statBump { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+  .k-stat-emoji { font-size: 26px; margin-bottom: 2px; }
+  .k-stat-label { font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: #fcd34d; }
+  .k-stat-value { font-size: 22px; font-weight: 900; color: white; }
+  .k-stat-delta {
+    position: absolute; right: 6px; top: 6px;
+    font-size: 11px; font-weight: 800;
+    padding: 2px 7px; border-radius: 10px;
+    animation: deltaFloat 1.6s ease forwards;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .k-stat-delta.up { background: #16a34a; color: white; }
+  .k-stat-delta.down { background: #dc2626; color: white; }
+  @keyframes deltaFloat {
+    0% { opacity: 0; transform: translateY(10px); }
+    20% { opacity: 1; transform: translateY(0); }
+    80% { opacity: 1; transform: translateY(-30px); }
+    100% { opacity: 0; transform: translateY(-50px); }
+  }
+
+  .kingdom-round {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+    padding: 10px 18px;
+    background: rgba(0,0,0,0.4);
+    border-radius: 12px;
+  }
+  .kingdom-round-text { font-size: 13px; color: #fcd34d; letter-spacing: 1.5px; text-transform: uppercase; }
+  .progress-mini { width: 200px; height: 6px; background: rgba(0,0,0,0.5); border-radius: 3px; overflow: hidden; }
+  .progress-mini-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.5s; }
+
+  /* Character + speech bubble */
+  .scene {
+    display: flex; align-items: flex-start; gap: 18px;
+    margin-bottom: 20px;
+    animation: sceneIn 0.5s ease;
+  }
+  @keyframes sceneIn {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .character-box {
+    flex-shrink: 0;
+    width: 120px;
+    text-align: center;
+  }
+  .character-portrait {
+    width: 110px; height: 110px;
+    background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(180,83,9,0.1));
+    border: 3px solid rgba(245,158,11,0.5);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 70px;
+    margin: 0 auto;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5));
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+  .character-portrait.happy { border-color: #4ade80; animation: charHappy 0.5s ease; }
+  .character-portrait.angry { border-color: #f87171; animation: charAngry 0.5s ease; }
+  @keyframes charHappy { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1) translateY(-5px); } }
+  @keyframes charAngry { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+  .character-name {
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #fcd34d;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  .speech-bubble {
+    flex: 1;
+    background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(124,58,237,0.08));
+    border: 1px solid rgba(245,158,11,0.4);
+    border-radius: 18px;
+    padding: 18px 22px;
+    position: relative;
+    min-height: 100px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .speech-bubble::before {
+    content: '';
+    position: absolute;
+    left: -12px; top: 30px;
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 8px 12px 8px 0;
+    border-color: transparent rgba(245,158,11,0.4) transparent transparent;
+  }
+  .speech-bubble.correct {
+    border-color: #4ade80;
+    background: linear-gradient(135deg, rgba(74,222,128,0.15), rgba(34,197,94,0.05));
+  }
+  .speech-bubble.correct::before {
+    border-color: transparent #4ade80 transparent transparent;
+  }
+  .speech-bubble.wrong {
+    border-color: #f87171;
+    background: linear-gradient(135deg, rgba(248,113,113,0.15), rgba(239,68,68,0.05));
+  }
+  .speech-bubble.wrong::before {
+    border-color: transparent #f87171 transparent transparent;
+  }
+  .speech-bubble.delayed {
+    border-color: #a78bfa;
+    background: linear-gradient(135deg, rgba(167,139,250,0.15), rgba(124,58,237,0.05));
+  }
+  .speech-bubble.delayed::before {
+    border-color: transparent #a78bfa transparent transparent;
+  }
+  .speech-text {
+    font-size: 16px;
+    line-height: 1.5;
+    color: white;
+    font-style: italic;
+  }
+  .speech-text::before { content: '"'; opacity: 0.6; color: #fcd34d; }
+  .speech-text::after { content: '"'; opacity: 0.6; color: #fcd34d; }
+  .speech-feedback {
+    margin-top: 8px;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 700;
+  }
+  .speech-feedback.good { color: #4ade80; }
+  .speech-feedback.bad { color: #f87171; }
+
+  .choices { display: flex; flex-direction: column; gap: 10px; max-width: 600px; margin: 0 auto; }
+  .choice-btn {
+    background: rgba(0,0,0,0.3);
+    border: 2px solid rgba(245,158,11,0.4);
+    color: white;
+    padding: 16px 22px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: rgba(245,158,11,0.18);
+    border-color: #f59e0b;
+    transform: translateX(4px);
+  }
+  .choice-btn:disabled { cursor: default; opacity: 0.5; }
+  .choice-hint {
+    font-size: 11px;
+    color: #aab;
+    background: rgba(0,0,0,0.4);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* ============ GOLD QUEST ============ */
+  #goldquest { background: radial-gradient(ellipse at center, rgba(202,138,4,0.2) 0%, transparent 70%); }
+  .gold-header {
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(135deg, rgba(250,204,21,0.15), rgba(202,138,4,0.08));
+    border: 1px solid rgba(250,204,21,0.3);
+    border-radius: 14px;
+    padding: 14px 22px;
+    margin-bottom: 20px;
+  }
+  .gold-display {
+    font-size: 32px; font-weight: 900;
+    background: linear-gradient(180deg, #fde047, #f59e0b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .gold-meta { text-align: right; font-size: 13px; color: #fcd34d; }
+  .gold-meta .progress-mini { margin-top: 6px; }
+
+  .gq-chests-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px;
+    margin-bottom: 22px;
+    max-width: 700px; margin-left: auto; margin-right: auto;
+  }
+  .chest {
+    background: linear-gradient(180deg, #a16207, #78350f);
+    border: 3px solid #d97706;
+    border-radius: 18px;
+    aspect-ratio: 1;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 80px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.4), inset 0 2px 4px rgba(255,255,255,0.15);
+    transition: all 0.25s ease;
+  }
+  .chest:hover:not(.disabled) {
+    transform: translateY(-8px) scale(1.05);
+    border-color: #fbbf24;
+    box-shadow: 0 16px 40px rgba(251,191,36,0.5);
+  }
+  .chest::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle, rgba(255,255,255,0.4), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .chest:hover:not(.disabled)::after { opacity: 1; }
+  .chest.disabled { cursor: default; }
+  .chest.picked { animation: chestPicked 0.4s ease; }
+  .chest.opened { animation: chestOpen 0.6s ease; border-color: #fbbf24; }
+  @keyframes chestPicked { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+  @keyframes chestOpen { 0% { transform: scale(1); } 50% { transform: scale(1.2) rotate(-5deg); } 100% { transform: scale(1) rotate(0); } }
+  .chest-label {
+    position: absolute; bottom: 8px; left: 0; right: 0;
+    text-align: center; font-size: 14px; font-weight: 800;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+  }
+
+  /* ============ CAFE ============ */
+  #cafe { background: radial-gradient(ellipse at top, rgba(219,39,119,0.18) 0%, transparent 70%); }
+  .cafe-header {
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(135deg, rgba(219,39,119,0.15), rgba(180,83,9,0.08));
+    border: 1px solid rgba(219,39,119,0.3);
+    border-radius: 14px;
+    padding: 14px 22px;
+    margin-bottom: 20px;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .cafe-stat-block { display: flex; flex-direction: column; gap: 2px; align-items: center; }
+  .cafe-stat-block .mini { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #fbcfe8; }
+  .cafe-stat-block .big { font-size: 22px; font-weight: 800; }
+  .cafe-stage {
+    background: linear-gradient(180deg, rgba(36,16,32,0.6), rgba(20,8,16,0.8));
+    border: 1px solid rgba(219,39,119,0.3);
+    border-radius: 20px;
+    padding: 26px;
+    margin-bottom: 20px;
+    position: relative;
+    min-height: 220px;
+  }
+  .cafe-counter {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 30px;
+    background: linear-gradient(180deg, #78350f, #451a03);
+    border-top: 4px solid #b45309;
+    border-radius: 0 0 19px 19px;
+  }
+  .cafe-customer-row {
+    display: flex; align-items: flex-end; justify-content: center;
+    gap: 30px; min-height: 160px;
+    padding-bottom: 30px;
+  }
+  .cafe-customer {
+    display: flex; flex-direction: column; align-items: center;
+    transition: all 0.4s ease;
+  }
+  .cafe-customer.serving { animation: customerEnter 0.5s ease; }
+  .cafe-customer.served { animation: customerLeave 0.6s ease forwards; }
+  .cafe-customer.angry { animation: customerAngry 0.6s ease forwards; }
+  @keyframes customerEnter { 0% { transform: translateX(-100px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
+  @keyframes customerLeave { 100% { transform: translateX(100px); opacity: 0; } }
+  @keyframes customerAngry { 100% { transform: translateX(-100px); opacity: 0; filter: hue-rotate(0deg) brightness(0.5); } }
+  .customer-emoji {
+    font-size: 70px;
+    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.4));
+    transition: transform 0.2s;
+  }
+  .customer-emoji.happy { animation: charHappy 0.5s ease; }
+  .customer-bubble {
+    background: white;
+    color: #1a0a2e;
+    padding: 8px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 700;
+    position: relative;
+    margin-bottom: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    max-width: 200px;
+    text-align: center;
+  }
+  .customer-bubble::after {
+    content: '';
+    position: absolute; bottom: -6px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-style: solid;
+    border-width: 6px 6px 0 6px;
+    border-color: white transparent transparent transparent;
+  }
+  .customer-timer {
+    width: 50px; height: 4px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px; overflow: hidden;
+    margin-top: 6px;
+  }
+  .customer-timer-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4ade80, #facc15, #f87171);
+    transition: width 0.1s linear;
+  }
+  .cafe-timer-wrap {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .cafe-timer-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #db2777, #f59e0b);
+    transition: width 0.2s linear;
+  }
+
+  /* ============ WORD BANK ============ */
+  #wordbank { background: radial-gradient(ellipse at center, rgba(99,102,241,0.1) 0%, transparent 70%); }
+  .wb-header { max-width: 900px; margin: 0 auto 24px; }
+  .wb-search-wrap { display: flex; gap: 10px; flex-wrap: wrap; }
+  .wb-search {
+    flex: 1; min-width: 200px;
+    background: rgba(0,0,0,0.4);
+    border: 2px solid rgba(167,139,250,0.3);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+  }
+  .wb-search:focus { border-color: #a78bfa; }
+  .wb-count {
+    background: rgba(167,139,250,0.15);
+    border: 1px solid rgba(167,139,250,0.3);
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 13px; font-weight: 700;
+    color: #c4b5fd;
+    display: flex; align-items: center;
+  }
+  .wb-list { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+  .wb-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .wb-item:hover {
+    background: rgba(167,139,250,0.1);
+    border-color: rgba(167,139,250,0.3);
+  }
+  .wb-term { font-size: 16px; font-weight: 700; color: white; }
+  .wb-def {
+    font-size: 13px; color: #aab;
+    line-height: 1.45;
+    margin-top: 6px;
+    display: none;
+  }
+  .wb-item.open .wb-def { display: block; }
+  .wb-item.open { background: rgba(167,139,250,0.08); }
+
+  /* ============ FULLSCREEN QUESTION ============ */
+  .fsq {
+    position: fixed; inset: 0;
+    z-index: 25;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(124,58,237,0.3), transparent 50%),
+      radial-gradient(ellipse at 70% 80%, rgba(236,72,153,0.2), transparent 50%),
+      linear-gradient(180deg, #1a0a2e 0%, #0a0a1e 100%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .fsq.show { display: flex; opacity: 1; }
+  .fsq-inner {
+    max-width: 720px;
+    width: 100%;
+    transform: translateY(30px) scale(0.96);
+    opacity: 0;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s, opacity 0.4s ease 0.05s;
+  }
+  .fsq.show .fsq-inner { transform: translateY(0) scale(1); opacity: 1; }
+  .fsq-banner {
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #c4b5fd;
+    margin-bottom: 18px;
+    font-weight: 700;
+  }
+  .fsq-question {
+    background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(99,102,241,0.1));
+    border: 1px solid rgba(167,139,250,0.4);
+    border-radius: 24px;
+    padding: 44px 32px;
+    text-align: center;
+    margin-bottom: 26px;
+    font-size: 22px;
+    line-height: 1.5;
+    color: white;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  /* ============ MODAL ============ */
+  .modal {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 30;
+    backdrop-filter: blur(10px);
+  }
+  .modal.show { display: flex; }
+  .modal-box {
+    background: linear-gradient(135deg, #2d1b4e, #1a0a2e);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 24px;
+    padding: 40px 36px;
+    text-align: center;
+    max-width: 420px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+  }
+  .modal-emoji { font-size: 80px; margin-bottom: 14px; animation: modalBounce 0.6s ease; }
+  @keyframes modalBounce {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+  .modal-title {
+    font-size: 28px;
+    font-weight: 900;
+    margin-bottom: 10px;
+    background: linear-gradient(180deg, white, #c4b5fd);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .modal-msg { color: #aab; line-height: 1.6; margin-bottom: 24px; font-size: 15px; }
+  .modal-msg strong { color: white; }
+  .modal-buttons { display: flex; gap: 10px; justify-content: center; }
+  .modal-buttons button {
+    background: linear-gradient(135deg, #7c3aed, #a78bfa);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 26px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .modal-buttons button.secondary { background: rgba(255,255,255,0.1); }
+
+  @media (max-width: 600px) {
+    .answers-grid, .kingdom-stats, .gq-chests-row { grid-template-columns: 1fr 1fr; }
+    .q-text { font-size: 17px; }
+    .scene { flex-direction: column; align-items: center; }
+    .speech-bubble::before { display: none; }
+    .character-box { width: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+
+<!-- ============ MENU ============ -->
+<div id="menu" class="screen active">
+  <div class="hero">
+    <div class="tagline">🧠 AP Psychology · Units 0–5</div>
+    <h1>Psych Blooks</h1>
+    <div class="subtitle">Pick a game and start studying</div>
+  </div>
+  <div class="quick-row">
+    <button class="quick-btn" onclick="showScreen('wordbank')">📚 Word Bank</button>
+  </div>
+  <div class="game-grid">
+    <div class="game-card gc-classic" onclick="Classic.start()">
+      <div class="badge">QUIZ</div>
+      <div>
+        <div class="icon">🧠</div>
+        <div class="game-title">Classic</div>
+        <div class="game-desc">Race the clock through 15 multiple-choice questions.</div>
+      </div>
+      <div class="decor">🎯</div>
+      <div class="play-overlay"><div class="play-btn">▶ PLAY</div></div>
+    </div>
+    <div class="game-card gc-doom" onclick="Doom.start()">
+      <div class="badge">RPG</div>
+      <div>
+        <div class="icon">⚔️</div>
+        <div class="game-title">Tower of Doom</div>
+        <div class="game-desc">Battle through 7 floors of monsters. Type the term to attack.</div>
+      </div>
+      <div class="decor">🏰</div>
+      <div class="play-overlay"><div class="play-btn">▶ PLAY</div></div>
+    </div>
+    <div class="game-card gc-kingdom" onclick="Kingdom.start()">
+      <div class="badge">STRATEGY</div>
+      <div>
+        <div class="icon">👑</div>
+        <div class="game-title">Crazy Kingdom</div>
+        <div class="game-desc">Rule a kingdom. Choices have real consequences — some delayed.</div>
+      </div>
+      <div class="decor">🏰</div>
+      <div class="play-overlay"><div class="play-btn">▶ PLAY</div></div>
+    </div>
+    <div class="game-card gc-gold" onclick="GoldQuest.start()">
+      <div class="badge">RISK</div>
+      <div>
+        <div class="icon">💰</div>
+        <div class="game-title">Gold Quest</div>
+        <div class="game-desc">Pick a chest, answer the question — but only correct answers unlock the loot.</div>
+      </div>
+      <div class="decor">💎</div>
+      <div class="play-overlay"><div class="play-btn">▶ PLAY</div></div>
+    </div>
+    <div class="game-card gc-cafe" onclick="Cafe.start()">
+      <div class="badge">RUSH</div>
+      <div>
+        <div class="icon">☕</div>
+        <div class="game-title">Café</div>
+        <div class="game-desc">Customers waiting! Serve them fast before they walk out angry.</div>
+      </div>
+      <div class="decor">🍰</div>
+      <div class="play-overlay"><div class="play-btn">▶ PLAY</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CLASSIC ============ -->
+<div id="classic" class="screen">
+  <button class="back-btn" onclick="goMenu()">← Menu</button>
+  <div class="game-container">
+    <div class="header-row">
+      <div class="stat-block"><div class="mini">Score</div><div class="big"><span id="c-score">0</span></div></div>
+      <div class="stat-block"><div class="mini">Question</div><div class="big"><span id="c-qnum">1</span>/<span id="c-qtotal">15</span></div></div>
+      <div class="stat-block"><div class="mini">Streak</div><div class="big">🔥<span id="c-streak">0</span></div></div>
+      <div class="stat-block"><div class="mini">Lives</div><div class="big" id="c-lives">❤️❤️❤️</div></div>
+    </div>
+    <div class="timer-bar"><div class="timer-fill" id="c-timer"></div></div>
+    <div class="question-box">
+      <div class="q-label">Define</div>
+      <div class="q-text" id="c-question"></div>
+    </div>
+    <div class="answers-grid" id="c-answers"></div>
+  </div>
+</div>
+
+<!-- ============ TOWER OF DOOM ============ -->
+<div id="doom" class="screen">
+  <button class="back-btn" onclick="goMenu()">← Menu</button>
+  <div class="game-container">
+    <div class="doom-stage">
+      <div class="floor-banner">⚔ FLOOR <span id="d-floor">1</span> · <span id="d-enemy-type">GOBLIN</span></div>
+      <div class="fighters">
+        <div class="fighter">
+          <div class="sprite" id="d-hero">🧙</div>
+          <div class="fname">YOU</div>
+          <div class="hp-bar">
+            <div class="hp-fill hero" id="d-hero-hp" style="width:100%"></div>
+            <div class="hp-text" id="d-hero-hp-text">100/100</div>
+          </div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="fighter">
+          <div class="sprite" id="d-enemy">👹</div>
+          <div class="fname" id="d-enemy-name">GOBLIN</div>
+          <div class="hp-bar">
+            <div class="hp-fill enemy" id="d-enemy-hp" style="width:100%"></div>
+            <div class="hp-text" id="d-enemy-hp-text">30/30</div>
+          </div>
+        </div>
+      </div>
+      <div class="battle-log" id="d-log">A wild GOBLIN appears!</div>
+    </div>
+    <div class="doom-q">
+      <div class="q-label" style="color:#fed7aa">Definition</div>
+      <div class="doom-q-text" id="d-question"></div>
+    </div>
+    <div class="input-row">
+      <input id="d-input" type="text" placeholder="Type the term…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="d-submit">⚔ ATTACK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CRAZY KINGDOM ============ -->
+<div id="kingdom" class="screen">
+  <button class="back-btn" onclick="goMenu()">← Menu</button>
+  <div class="game-container">
+    <div class="kingdom-round">
+      <div class="kingdom-round-text">👑 Round <span id="k-round">1</span> / <span id="k-rounds">20</span></div>
+      <div class="progress-mini"><div class="progress-mini-fill" id="k-progress"></div></div>
+    </div>
+    <div class="kingdom-stats">
+      <div class="k-stat" id="k-pop">
+        <div class="k-stat-emoji">👥</div>
+        <div class="k-stat-label">People</div>
+        <div class="k-stat-value"><span id="k-pop-val">50</span></div>
+      </div>
+      <div class="k-stat" id="k-gold">
+        <div class="k-stat-emoji">💰</div>
+        <div class="k-stat-label">Gold</div>
+        <div class="k-stat-value"><span id="k-gold-val">50</span></div>
+      </div>
+      <div class="k-stat" id="k-happy">
+        <div class="k-stat-emoji">😊</div>
+        <div class="k-stat-label">Happiness</div>
+        <div class="k-stat-value"><span id="k-happy-val">50</span></div>
+      </div>
+      <div class="k-stat" id="k-army">
+        <div class="k-stat-emoji">⚔️</div>
+        <div class="k-stat-label">Army</div>
+        <div class="k-stat-value"><span id="k-army-val">30</span></div>
+      </div>
+    </div>
+
+    <div class="scene" id="k-scene">
+      <div class="character-box">
+        <div class="character-portrait" id="k-portrait">👨‍🌾</div>
+        <div class="character-name" id="k-name">Farmer Bert</div>
+      </div>
+      <div class="speech-bubble" id="k-bubble">
+        <div class="speech-text" id="k-text">Loading…</div>
+        <div class="speech-feedback" id="k-feedback" style="display:none"></div>
+      </div>
+    </div>
+
+    <div class="choices" id="k-choices" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ============ GOLD QUEST ============ -->
+<div id="goldquest" class="screen">
+  <button class="back-btn" onclick="goMenu()">← Menu</button>
+  <div class="game-container">
+    <div class="gold-header">
+      <div>
+        <div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#fcd34d;">Gold</div>
+        <div class="gold-display">🪙 <span id="gq-gold">0</span></div>
+      </div>
+      <div class="gold-meta">
+        <div>Round <span id="gq-round">1</span> / <span id="gq-rounds">12</span> · Goal: <span id="gq-goal">1500</span></div>
+        <div class="progress-mini"><div class="progress-mini-fill" id="gq-progress"></div></div>
+      </div>
+    </div>
+
+    <div id="gq-chest-phase">
+      <p style="text-align:center;font-size:14px;letter-spacing:2px;color:#fcd34d;text-transform:uppercase;margin-bottom:16px;font-weight:700;">Pick a Chest</p>
+      <div class="gq-chests-row" id="gq-chests"></div>
+    </div>
+
+    <div id="gq-question-phase" style="display:none">
+      <p style="text-align:center;font-size:13px;letter-spacing:2px;color:#fcd34d;text-transform:uppercase;margin-bottom:14px;font-weight:700;">Answer correctly to claim your chest!</p>
+      <div class="question-box">
+        <div class="q-label">Define</div>
+        <div class="q-text" id="gq-question"></div>
+      </div>
+      <div class="answers-grid" id="gq-answers"></div>
+    </div>
+
+    <div id="gq-reveal-phase" style="display:none;text-align:center;padding-top:30px;">
+      <div style="font-size:120px;margin-bottom:16px;" id="gq-reveal-emoji">💰</div>
+      <div style="font-size:32px;font-weight:900;" id="gq-reveal-text"></div>
+      <div style="font-size:14px;color:#aab;margin-top:10px;" id="gq-reveal-sub"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CAFE ============ -->
+<div id="cafe" class="screen">
+  <button class="back-btn" onclick="goMenu()">← Menu</button>
+  <div class="game-container">
+    <div class="cafe-header">
+      <div class="cafe-stat-block"><div class="mini">Earnings</div><div class="big">💵 $<span id="cafe-money">0</span></div></div>
+      <div class="cafe-stat-block"><div class="mini">Served</div><div class="big">😋 <span id="cafe-served">0</span></div></div>
+      <div class="cafe-stat-block"><div class="mini">Lost</div><div class="big">😡 <span id="cafe-lost">0</span></div></div>
+      <div class="cafe-stat-block"><div class="mini">Streak</div><div class="big">🔥 <span id="cafe-streak">0</span></div></div>
+    </div>
+    <div class="cafe-timer-wrap"><div class="cafe-timer-fill" id="cafe-timer"></div></div>
+
+    <div class="cafe-stage">
+      <div class="cafe-customer-row" id="cafe-customer-row">
+        <!-- customer placed here -->
+      </div>
+      <div class="cafe-counter"></div>
+    </div>
+
+    <div class="question-box">
+      <div class="q-label">Their Order</div>
+      <div class="q-text" id="cafe-question"></div>
+    </div>
+    <div class="answers-grid" id="cafe-answers"></div>
+  </div>
+</div>
+
+<!-- ============ WORD BANK ============ -->
+<div id="wordbank" class="screen">
+  <button class="back-btn" onclick="goMenu()">← Menu</button>
+  <div class="wb-header">
+    <h2 style="font-size:30px;font-weight:900;margin-bottom:6px;background:linear-gradient(90deg,#c4b5fd,#93c5fd);-webkit-background-clip:text;background-clip:text;color:transparent">📚 Word Bank</h2>
+    <p style="color:#aab;font-size:14px;margin-bottom:18px;">Click any term to reveal the definition</p>
+    <div class="wb-search-wrap">
+      <input class="wb-search" id="wb-search" placeholder="Search terms or definitions…" autocomplete="off">
+      <div class="wb-count" id="wb-count">0 terms</div>
+    </div>
+  </div>
+  <div class="wb-list" id="wb-list"></div>
+</div>
+
+<!-- ============ FULLSCREEN QUESTION OVERLAY ============ -->
+<div class="fsq" id="fsq">
+  <div class="fsq-inner">
+    <div class="scene" id="fsq-scene" style="margin-bottom: 22px;">
+      <div class="character-box">
+        <div class="character-portrait" id="fsq-portrait">👨‍🌾</div>
+        <div class="character-name" id="fsq-name">Farmer Bert</div>
+      </div>
+      <div class="speech-bubble" id="fsq-bubble">
+        <div class="speech-text" id="fsq-intro"></div>
+      </div>
+    </div>
+    <div class="fsq-banner">📜 Knowledge Check</div>
+    <div class="fsq-question" id="fsq-question"></div>
+    <div class="answers-grid" id="fsq-answers"></div>
+  </div>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div class="modal-emoji" id="modal-emoji">🎉</div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-msg" id="modal-msg"></div>
+    <div class="modal-buttons">
+      <button onclick="modalClose(); goMenu();" class="secondary">Menu</button>
+      <button onclick="modalClose(); replayLast();">Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ WORD DATA ============
+const RAW = `Health Psychology||a subfield of psychology that explores the impact of psychological, behavioral, and cultural factors on health and wellness
+Psychoneuroimmunology||the study of how psychological, neural, and endocrine processes together affect the immune system
+stress||the process by which we perceive and respond to events we appraise as threatening
+General Adaptation Syndrome (GAS)||Selye's three phases of stress response: alarm, resistance, exhaustion
+tend-and-befriend response||under stress, people often bond with and seek support from others
+coronary heart disease||the clogging of vessels that nourish the heart muscle
+Type A||competitive, hard-driving, impatient, anger-prone people
+Type B||easygoing, relaxed people
+Catharsis||the idea that releasing aggressive energy relieves aggressive urges
+problem-focused coping||alleviating stress by changing the stressor itself
+emotion-focused coping||alleviating stress by avoiding stressors and attending to emotional needs
+learned helplessness||passive resignation from inability to avoid aversive events
+external locus of control||the perception that outside forces determine our fate
+internal locus of control||the perception that you control your own fate
+self-control||the ability to control impulses and delay gratification
+Psychotherapy||treatment using psychological techniques between therapist and client
+biomedical therapy||medications or procedures acting directly on physiology
+Eclectic Approach||using techniques from various forms of therapy
+Psychoanalysis||Freud's technique using free association and dream interpretation
+Resistance||in psychoanalysis, blocking from consciousness anxiety-laden material
+Transference||in psychoanalysis, transferring emotions to the analyst
+psychodynamic therapy||therapy focused on unconscious forces and childhood experiences
+person-centered therapy||Rogers' humanistic therapy using active listening
+Active Listening||empathic listening that echoes, restates, and clarifies
+unconditional positive regard||Rogers' accepting, nonjudgmental attitude
+behavior therapy||therapy applying learning principles to reduce unwanted behaviors
+Counterconditioning||classical conditioning to evoke new responses to unwanted-behavior stimuli
+exposure therapies||treating anxiety by exposing people to feared things
+systematic desensitization||pairing relaxation with increasing anxiety-triggering stimuli
+aversive conditioning||associating an unpleasant state with an unwanted behavior
+token economy||earning tokens for desired behaviors, exchanged for rewards
+cognitive therapy||therapy teaching more adaptive ways of thinking
+rational-emotive behavior therapy (REBT)||Ellis's therapy challenging illogical self-defeating beliefs
+Cognitive Behavioral Therapy (CBT)||integrative therapy combining cognitive and behavior therapy
+group therapy||therapy conducted with groups
+family therapy||therapy treating people in the context of their family system
+confirmation bias||searching for info that supports preconceptions
+meta-analysis||statistical procedure analyzing results of multiple studies
+Therapeutic Alliance||a bond of trust between therapist and client
+Psychopharmacology||the study of effects of drugs on mind and behavior
+antipsychotic drugs||drugs treating schizophrenia and severe thought disorders
+antianxiety drugs||drugs controlling anxiety and agitation
+antidepressant drugs||drugs treating depression, anxiety, OCD, PTSD
+electroconvulsive therapy (ECT)||electric current to the brain treating severe depression
+transcranial magnetic stimulation (TMS)||magnetic pulses applied to the brain
+Psychosurgery||surgery removing or destroying brain tissue
+lobotomy||outdated psychosurgery cutting frontal lobe nerves
+Hypnosis||a social interaction suggesting perceptions or behaviors
+Dissociation||a split in consciousness allowing parallel thoughts
+posthypnotic suggestion||suggestion during hypnosis carried out after
+posttraumatic growth||positive psychological changes following adversity
+psychological disorder||disturbance in thoughts, emotions, or behaviors causing distress
+medical model||the concept that psychological disorders have physical causes
+diathesis-stress model||genetic predisposition plus environmental stressors yield disorder
+Epigenetics||study of environmental influences on gene expression without DNA change
+DSM-5-TR||widely used system for classifying psychological disorders
+Anxiety Disorders||disorders with excessive fear and anxiety
+social anxiety disorder||intense fear of social situations
+generalized anxiety disorder||continually tense, apprehensive, autonomically aroused
+Panic Disorder||unpredictable episodes of intense dread
+Agoraphobia||fear of crowds or open places where one felt panic
+Specific Phobia||persistent irrational fear of a specific stimulus
+obsessive-compulsive disorder (OCD)||unwanted repetitive thoughts and/or actions
+Hoarding Disorder||persistent difficulty parting with possessions
+posttraumatic stress disorder (PTSD)||lingering memories and anxiety after trauma
+Depressive Disorders||enduring sad, empty, or irritable mood
+Bipolar Disorders||alternating between depression and mania
+Major Depressive Disorder (MDD)||two+ weeks with five+ symptoms including depressed mood
+Bipolar I Disorder||severe bipolar with week+ of mania
+mania||hyperactive, wildly optimistic state with poor judgment
+Rumination||compulsive overthinking about problems
+Schizophrenia Spectrum Disorders||delusions, hallucinations, disorganized thinking
+psychotic disorders||distorted perceptions and loss of contact with reality
+delusion||a false belief often of persecution or grandeur
+Dissociative Identity Disorder (DID)||two or more distinct alternating personalities
+Personality Disorders||enduring inflexible behavior patterns causing distress
+antisocial personality disorder||lack of conscience for wrongdoing
+anorexia nervosa||starvation diet despite being underweight
+bulimia nervosa||binge eating followed by purging behavior
+Autism Spectrum Disorder (ASD)||communication limits with rigid repetitive behaviors
+attention-deficit/hyperactivity disorder (ADHD)||extreme inattention, hyperactivity, impulsivity
+Positive Psychology||study of human flourishing and strengths
+subjective well-being||self-perceived happiness or satisfaction with life
+feel-good, do-good phenomenon||being helpful when in a good mood
+relative deprivation||perception we are worse off than comparison others
+broaden-and-build theory||positive emotions broaden awareness, build resilience
+resilience||strength to cope with stress and recover from adversity
+aerobic exercise||sustained exercise increasing heart and lung fitness
+mindfulness meditation||attending to current experiences nonjudgmentally
+gratitude||appreciative emotion from others' actions or good fortune
+Intelligence||the ability to learn, solve problems, and adapt
+general intelligence (g)||Spearman's underlying factor measured by every intelligence task
+factor analysis||statistical procedure identifying clusters of related items
+fluid intelligence (Gf)||ability to reason speedily and abstractly
+crystallized intelligence (Gc)||accumulated knowledge and verbal skills
+savant syndrome||limited mental ability with one exceptional skill
+grit||passion and perseverance for long-term goals
+emotional intelligence||ability to perceive, understand, manage emotions
+achievement test||a test assessing what a person has learned
+aptitude test||a test predicting future performance
+mental age||Binet's chronological age corresponding to performance level
+Stanford-Binet||Terman's American revision of Binet's test
+intelligence quotient (IQ)||mental age over chronological age times 100
+Wechsler Adult Intelligence Scale (WAIS)||widely used intelligence test
+Psychometrics||scientific study of measuring human abilities
+Standardization||defining uniform procedures via a pretested group
+normal curve||bell-shaped distribution curve
+Flynn effect||rise in average IQ scores over decades
+Reliability||extent to which a test yields consistent results
+Validity||extent to which a test measures what it should
+construct validity||evidence a test measures a particular concept
+predictive validity||success predicting the behavior it is designed to predict
+cross-sectional study||research comparing people of different ages at once
+longitudinal study||research following the same people over time
+cohort||a population group unified by a common characteristic
+Growth Mindset||focus on learning rather than fixed abilities
+Fixed Mindset||belief that ability cannot change with effort
+stereotype threat||self-confirming concern about negative stereotypes
+Anterograde Amnesia||inability to form new memories
+retrograde amnesia||inability to retrieve past information
+proactive interference||prior learning disrupting recall of new info
+retroactive interference||new learning disrupting recall of old info
+Repression||defense mechanism banishing anxiety-arousing thoughts
+misinformation effect||memory corruption by misleading information
+source amnesia||faulty memory for how info was learned
+deja vu||eerie sense of having experienced this before
+encoding failure||failure to process info into memory
+retrieval failure||inability to recall due to missing cues
+Priming||unconscious activation of associations in memory
+encoding specificity principle||cues from encoding aid recall
+mood-congruent memory||recalling experiences consistent with current mood
+serial position effect||recalling first and last items in a list best
+testing effect||memory enhanced by retrieving rather than rereading
+Semantic Memory||explicit memory of facts and general knowledge
+episodic memory||explicit memory of personal events
+Hippocampus||limbic structure processing explicit memories for storage
+memory consolidation||neural storage of long-term memory
+flashbulb memory||clear memory of an emotionally significant event
+infantile amnesia||inability to remember early childhood
+Explicit Memory||conscious retention of facts and experiences
+effortful processing||encoding requiring attention and conscious effort
+automatic processing||unconscious encoding of incidental info
+implicit memory||retention of skills without conscious recall
+iconic memory||momentary sensory memory of visual stimuli
+echoic memory||momentary sensory memory of auditory stimuli
+Chunking||organizing items into manageable units
+mnemonics||memory aids using imagery and organization
+spacing effect||distributed practice yields better retention
+deep processing||encoding by meaning; best retention
+self-reference effect||better memory for self-relevant info
+Cognition||mental activities of thinking, knowing, remembering
+prototype||a mental best example of a category
+Schema||a framework that organizes and interprets information
+Assimilation||interpreting new experiences using existing schemas
+accommodation||adapting schemas to incorporate new info
+convergent thinking||narrowing problem solutions to the best
+divergent thinking||expanding possible problem solutions
+Algorithm||a methodical rule that guarantees solving a problem
+Heuristic||simple thinking strategy, efficient but error-prone
+insight||a sudden realization of a problem's solution
+Fixation||inability to see a problem from a new perspective
+mental set||tendency to approach problems in a familiar way
+intuition||an automatic immediate feeling or thought
+representativeness heuristic||judging likelihood by prototype match
+availability heuristic||judging likelihood by ease of recall
+Overconfidence||being more confident than correct
+belief perseverance||initial conceptions persist after discredited
+Framing||how an issue is posed affecting decisions
+Memory||persistence of learning over time
+recall||memory measure requiring retrieval
+recognition||memory measure requiring only identification
+relearning||memory measure assessing time saved relearning
+Encoding||getting information into memory
+storage||retaining encoded information over time
+parallel processing||processing multiple aspects of a stimulus simultaneously
+sensory memory||immediate brief recording of sensory information
+short-term memory||briefly activated memory of a few items
+long-term memory||permanent limitless memory storehouse
+working memory||active processing of incoming and stored info
+Neurogenesis||the formation of new neurons
+long-term potentiation (LTP)||increased firing potential, basis for learning
+Selective Attention||focusing awareness on a particular stimulus
+inattentional blindness||failing to see visible objects when attention is elsewhere
+change blindness||failing to notice environmental changes
+perceptual set||predisposition to perceive in a particular way
+cocktail party effect||attending to one voice among many
+Gestalt||tendency to integrate pieces into wholes
+figure-ground||organizing visual field into objects and surroundings
+grouping||organizing stimuli into coherent groups
+depth perception||seeing objects in three dimensions
+binocular cue||depth cue depending on two eyes
+Convergence||depth cue from inward turn of eyes
+retinal disparity||depth cue from difference between two retinal images
+monocular cue||depth cue available to one eye alone
+perceptual constancy||perceiving objects as unchanging
+cognitive map||mental representation of one's environment
+latent learning||learning shown only when incentive appears
+insight learning||solving problems through sudden insight
+observational learning||learning by observing others
+Modeling||observing and imitating a behavior
+mirror neurons||neurons firing when doing or observing actions
+prosocial behavior||positive helpful behavior
+antisocial behavior||negative unhelpful behavior
+Operant Conditioning||behavior strengthened by reinforcers or weakened by punishers
+law of effect||favorable consequences make behaviors more likely
+Shaping||reinforcing closer approximations of desired behavior
+positive reinforcement||adding a pleasurable stimulus to strengthen response
+negative reinforcement||removing a negative stimulus to strengthen response
+primary reinforcer||innately reinforcing stimulus satisfying biological need
+conditioned reinforcer||stimulus reinforcing via association with primary
+fixed-ratio schedule||reinforces after a set number of responses
+variable-ratio schedule||reinforces after unpredictable number of responses
+fixed-interval schedule||reinforces after specified time
+variable-interval schedule||reinforces at unpredictable time intervals
+punishment||an event decreasing the behavior it follows
+Learning||acquiring new relatively enduring info or behaviors
+Habituation||decreasing responsiveness with repeated stimulation
+classical conditioning||learning to link stimuli and anticipate events
+Behaviorism||psychology studying behavior without mental processes
+Unconditioned Stimulus (UCS)||automatically triggers a response
+Unconditioned Response (UCR)||unlearned response to UCS
+Conditioned Stimulus (CS)||neutral stimulus that comes to trigger a CR
+Conditioned Response (CR)||learned response to a CS
+acquisition||initial stage of classical conditioning
+Extinction||CR diminishing when UCS no longer follows CS
+spontaneous recovery||reappearance of weakened CR after pause
+Generalization||similar stimuli to CS eliciting similar responses
+Discrimination||distinguishing CS from non-signaling stimuli
+stranger anxiety||fear of strangers around 8 months
+attachment||emotional tie shown by seeking closeness
+Imprinting||animals attaching during critical early period
+secure attachment||explore comfortably, comforted by caregiver return
+anxious attachment||clinging with intense distress on separation
+avoidant attachment||resistance to closeness
+temperament||characteristic emotional reactivity and intensity
+basic trust||Erikson's predictable world sense from infancy
+self-concept||thoughts and feelings answering Who am I
+Identity||adolescent task of solidifying sense of self
+Intimacy||Erikson's ability to form close loving relationships
+phoneme||smallest distinctive sound unit
+Morpheme||smallest unit carrying meaning
+grammar||system of rules enabling communication
+Syntax||rules for combining words into sentences
+Semantics||rules for deriving meaning from words
+babbling stage||varied sounds around 4 months unrelated to native language
+one-word stage||mostly single words age 1 to 2
+two-word stage||mostly two-word statements from age 2
+telegraphic speech||early stage using mostly nouns and verbs
+aphasia||language impairment usually from left hemisphere damage
+Broca's area||frontal lobe area controlling language expression
+Wernicke's area||temporal area for language comprehension
+linguistic determinism||Whorf: language determines thought
+sensorimotor stage||Piaget birth to 2, knowing via senses
+object permanence||awareness things exist when unperceived
+preoperational stage||Piaget 2 to 6/7, language but no concrete logic
+conservation||properties remain despite changes in form
+Egocentrism||difficulty taking another's perspective
+concrete operational stage||Piaget 6/7 to 11, logical about actual events
+formal operational stage||Piaget 12+, logical about abstractions
+scaffold||Vygotsky's temporary support for higher thinking
+theory of mind||ideas about own and others' mental states
+Sex||biologically influenced male/female/intersex traits
+gender||culture-associated attitudes with biological sex
+Aggression||behavior intended to hurt physically or emotionally
+Testosterone||main male sex hormone
+Estrogens||sex hormones contributing to female characteristics
+Spermarche||first ejaculation
+Menarche||first menstrual period
+gender role||set of expected behaviors for males or females
+gender identity||personal sense of being male, female, or other
+Asexual||having no sexual attraction to others
+sexual orientation||one's sexual and emotional attraction
+Teratogens||agents harming embryo or fetus
+fetal alcohol syndrome (FAS)||abnormalities from heavy drinking in pregnancy
+Maturation||biological growth enabling orderly behavior changes
+critical period||optimal early period for proper development
+adolescence||transition from puberty to independence
+Puberty||period of sexual maturation
+Menopause||natural cessation of menstruation
+Acetylcholine (ACh)||neurotransmitter for learning and muscle contraction
+Dopamine||neurotransmitter for movement, learning, attention
+Serotonin||neurotransmitter affecting mood, hunger, sleep
+Norepinephrine||neurotransmitter controlling alertness
+GABA||major inhibitory neurotransmitter
+Glutamate||major excitatory neurotransmitter
+Endorphins||natural opioid-like neurotransmitters
+Substance P||neurotransmitter for pain perception
+Natural Selection||trait variations aiding survival are passed on
+evolutionary psychology||study of behavior evolution
+behavior genetics||study of genetic vs environmental influence
+identical twins||monozygotic, genetically identical
+fraternal twins||dizygotic, genetically like siblings
+Central Nervous System (CNS)||brain and spinal cord
+peripheral nervous system||sensory and motor neurons outside CNS
+sensory neurons||afferent neurons carrying info to CNS
+motor neurons||efferent neurons carrying info from CNS
+Interneurons||CNS neurons between sensory and motor
+somatic nervous system||PNS controlling skeletal muscles
+autonomic nervous system||PNS controlling internal organs
+sympathetic nervous system||autonomic division arousing the body
+parasympathetic nervous system||autonomic division calming the body
+Homeostasis||constant internal physical conditions
+Reflex||automatic response to a sensory stimulus
+Neuron||a nerve cell
+Dendrites||neuron extensions receiving messages
+Axon||extension passing messages to other neurons
+myelin sheath||fatty layer speeding neural impulses
+glial cells||cells supporting neurons
+action potential||a neural impulse traveling down an axon
+threshold||stimulation level required to trigger a neural impulse
+refractory period||resting pause after a neuron fires
+all-or-none response||neuron either fires fully or not at all
+Synapse||junction between axon tip and another neuron
+Neurotransmitters||chemical messengers crossing synaptic gaps
+Reuptake||a neurotransmitter's reabsorption by sending neuron
+Agonists||molecules mimicking a neurotransmitter
+Antagonists||molecules blocking a neurotransmitter
+Endocrine System||slow chemical system of hormone-secreting glands
+Hormones||chemical messengers traveling through bloodstream
+Psychoactive Drug||substance altering perceptions and moods
+Tolerance||diminishing drug effect requiring larger doses
+Addiction||compulsive use despite harmful consequences
+withdrawal||distress after discontinuing addictive drug
+Depressants||drugs slowing body functions
+Opioids||opium derivatives lessening pain
+Stimulants||drugs exciting neural activity
+Hallucinogens||psychedelic drugs distorting perceptions
+Neuroplasticity||brain's ability to change and reorganize
+EEG||recording of brain electrical activity via scalp
+fMRI||scans revealing blood flow and brain function
+Hindbrain||medulla, pons, cerebellum
+Forebrain||cerebral cortex, thalamus, hypothalamus
+association areas||cortex for higher mental functions
+split brain||condition from cutting the corpus callosum
+consciousness||subjective awareness of self and environment
+dual processing||info on conscious and unconscious tracks
+circadian rhythm||24-hour biological clock
+REM sleep||stage with vivid dreams and relaxed muscles
+alpha waves||slow brain waves of relaxed awake state
+delta waves||large slow waves of deep sleep
+suprachiasmatic nucleus (SCN)||hypothalamic cluster controlling circadian rhythm
+insomnia||recurring problems falling or staying asleep
+Narcolepsy||uncontrollable sleep attacks
+sleep apnea||breathing cessations during sleep
+Sensation||receptors receiving and representing stimuli
+Perception||brain organizing and interpreting sensory info
+bottom-up processing||starting at sensory receptors
+top-down processing||guided by experience and expectations
+Transduction||converting stimulus energies to neural impulses
+absolute threshold||minimum stimulus detected 50% of the time
+signal detection theory||detecting faint stimuli amid noise
+subliminal||below conscious awareness
+difference threshold||minimum difference detected 50% of the time
+Weber's Law||stimuli differ by constant percentage to seem different
+sensory adaptation||diminished sensitivity from constant stimulation
+hue||color dimension determined by wavelength
+Intensity||wave energy perceived as brightness or loudness
+Cornea||eye's clear outer layer
+pupil||opening through which light enters
+Iris||colored ring controlling pupil size
+lens||structure changing shape to focus images
+Retina||light-sensitive inner eye surface with rods and cones
+Rods||receptors for black/white peripheral and night vision
+Cones||receptors for daylight color and detail
+optic nerve||nerve carrying impulses from eye to brain
+blind spot||point where optic nerve leaves the eye
+Fovea||central focal point in the retina
+trichromatic theory||red, blue, green cones
+opponent-process theory||opposing retinal processes for color vision
+feature detectors||visual cortex neurons responding to specific aspects
+audition||sense of hearing
+Frequency||wavelengths passing per time
+pitch||tone's highness or lowness from frequency
+Amplitude||height of a wave
+Cochlea||coiled fluid-filled inner ear tube
+place theory||pitch linked to where cochlea is stimulated
+frequency theory||rate of impulses matches tone frequency
+Gate Control Theory||spinal gate blocks or allows pain signals
+Gustation||sense of taste
+Kinesthesis||sensing position and movement of body parts
+Olfaction||sense of smell
+vestibular sense||balance sense
+embodied cognition||bodily sensations influencing cognition
+Psychology||scientific study of behavior and mental processes
+Skepticism||nothing certain, things should be tested
+Critical Thinking||objective analysis to form judgment
+hindsight bias||believing one would have foreseen an outcome
+Theory||explanation organizing observations and predicting
+Hypothesis||testable prediction implied by a theory
+Falsifiable||an idea can be disproven by observation
+operational definition||statement of exact procedures used
+Replication||repeating a study to test if findings extend
+case study||in-depth study of one individual or group
+naturalistic observation||observing behavior in natural settings
+survey||self-reported attitudes from a sample
+sampling bias||flawed sampling producing unrepresentative sample
+random sample||sample where each member has equal chance
+Correlation||how two factors vary together
+correlation coefficient||statistical index from -1 to +1
+illusory correlation||perceiving a relationship that doesn't exist
+regression toward the mean||extreme scores fall back toward average
+experiment||method manipulating factors to observe effects
+experimental group||group exposed to treatment
+control group||group not exposed to treatment
+random assignment||assigning by chance to minimize differences
+single-blind procedure||participants don't know treatment vs placebo
+double-blind procedure||neither participants nor staff know assignments
+placebo effect||results caused by expectations alone
+independent variable||the factor manipulated
+confounding variable||non-target factor that might influence results
+dependent variable||the outcome measured
+Mode||most frequent score
+mean||arithmetic average
+Median||middle score in a distribution
+range||difference between highest and lowest scores
+standard deviation||measure of variation around the mean
+Statistical Significance||how likely a result occurred by chance
+Effect Size||magnitude of a relationship
+null hypothesis||prediction of no difference
+Informed Consent||telling participants enough to choose to join
+Debriefing||post-experiment explanation including deceptions
+social psychology||study of how we think about and relate to others
+attribution theory||explaining behavior by situation or disposition
+fundamental attribution error||overestimating disposition in others
+actor-observer bias||blaming actions on situation for self, disposition for others
+prejudice||unjustifiable negative attitude toward a group
+stereotype||generalized belief about a group
+just-world phenomenon||belief people get what they deserve
+ingroup||people sharing common identity with us
+outgroup||those perceived as different from ingroup
+ingroup bias||favoring our own group
+scapegoat theory||prejudice as outlet for anger
+self-serving bias||credit for success, blame failure externally
+emotion||response with arousal, behavior, conscious experience
+polygraph||machine measuring physiological responses
+facial feedback effect||facial muscles trigger feelings
+James-Lange Theory||emotion from physiological states
+Cannon-Bard Theory||stimulus triggers physiological and emotional simultaneously
+Two-Factor Theory||emotion needs arousal plus cognitive label
+Motivation||need or desire energizing and directing behavior
+instinct||rigidly patterned species-wide unlearned behavior
+drive-reduction theory||needs create tension motivating satisfaction
+incentive||environmental stimulus motivating behavior
+Yerkes-Dodson Law||performance peaks at moderate arousal
+affiliation need||need to build relationships
+Self-Determination Theory||needs for competence, autonomy, relatedness
+intrinsic motivation||doing behavior for its own sake
+extrinsic motivation||doing behavior for rewards
+Ostracism||deliberate social exclusion
+achievement motivation||desire for significant accomplishment
+ghrelin||hunger-arousing hormone
+leptin||appetite-decreasing hormone
+Trait||characteristic pattern of behavior or disposition
+Big Five Factors||conscientiousness, agreeableness, neuroticism, openness, extraversion
+reciprocal determinism||behavior, cognition, environment interacting
+spotlight effect||overestimating others noticing us
+self-esteem||feelings of self-worth
+self-efficacy||sense of competence and effectiveness
+narcissism||excessive self-love
+Individualism||cultural emphasis on personal goals
+Collectivism||cultural priority on group goals
+Personality||characteristic pattern of thinking, feeling, acting
+unconscious||Freud's reservoir of unacceptable thoughts
+free association||saying whatever comes to mind
+Id||unconscious pleasure-principle drives
+ego||conscious executive mediating among id, superego, reality
+Superego||internalized ideals and conscience
+defense mechanisms||ego methods reducing anxiety by distortion
+projective tests||tests using ambiguous stimuli
+Rorschach test||projective test using inkblots
+hierarchy of needs||Maslow's pyramid starting with physiological
+self-actualization||motivation to fulfill one's potential
+mere exposure effect||repeated exposure increases liking
+passionate love||intense early-relationship absorption
+companionate love||deep affectionate attachment
+altruism||unselfish regard for others' welfare
+bystander effect||less likely to help when others present
+social exchange theory||interactions maximize rewards, minimize costs
+reciprocity norm||helping those who helped us
+Conflict||perceived incompatibility of goals or ideas
+self-fulfilling prophecy||expectation causing its own fulfillment
+Attitudes||feelings predisposing particular responses
+foot-in-the-door phenomenon||small request leads to larger compliance
+cognitive dissonance theory||acting to reduce inconsistency discomfort
+peripheral route persuasion||influenced by incidental cues
+central route persuasion||influenced by evidence and arguments
+openness to experience||intellectual, imaginative, curious
+Conscientiousness||dependable, responsible, persistent
+Extraversion||sociable, gregarious, assertive
+Agreeableness||good-natured, cooperative, trusting
+Neuroticism||anxiety, hostility, depression, vulnerability
+Denial||refusing to perceive painful realities
+Regression||reverting to immature behavior patterns
+Displacement||shifting impulses to less threatening target
+Projection||attributing one's impulses to others
+reaction formation||switching impulses into opposites
+Rationalization||self-justifying explanations replacing real reasons
+sublimation||channeling impulses into constructive behavior`;
+
+function normalize(s) {
+  return s.toLowerCase().replace(/[''`]/g, "'").replace(/[—–]/g, '-')
+    .replace(/[^a-z0-9\s'-]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function parseRaw(raw) {
+  const out = [], seen = new Set();
+  raw.split('\n').forEach(line => {
+    const idx = line.indexOf('||');
+    if (idx < 0) return;
+    const term = line.slice(0, idx).trim();
+    const def = line.slice(idx + 2).trim();
+    const key = normalize(term);
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    const accepted = new Set([key]);
+    const m = term.match(/\(([^)]+)\)/);
+    if (m) {
+      const p = normalize(m[1]); if (p) accepted.add(p);
+      const w = normalize(term.replace(/\([^)]*\)/g, '')); if (w) accepted.add(w);
+    }
+    out.push({ term, def, accepted: [...accepted] });
+  });
+  return out;
+}
+function matches(input, card) {
+  const n = normalize(input); if (!n) return false;
+  if (card.accepted.includes(n)) return true;
+  const t = n.replace(/^(the|a|an) /, '');
+  return card.accepted.includes(t);
+}
+const CARDS = parseRaw(RAW);
+
+function shuffle(a) { const x=[...a]; for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];} return x; }
+function pick(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+function genMC(card, n=4) {
+  const distractors = shuffle(CARDS.filter(c => c.term !== card.term)).slice(0, n-1);
+  return shuffle([card, ...distractors]);
+}
+
+// ============ ROUTER ============
+let lastGame = null;
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function goMenu() {
+  if (Classic._timerId) { clearInterval(Classic._timerId); Classic._timerId = null; }
+  if (Cafe._timerId) { clearInterval(Cafe._timerId); Cafe._timerId = null; }
+  if (Cafe._custTimerId) { clearInterval(Cafe._custTimerId); Cafe._custTimerId = null; }
+  showScreen('menu');
+}
+function replayLast() { if (lastGame) lastGame(); }
+
+// ============ MODAL ============
+function modalShow(emoji, title, msg) {
+  document.getElementById('modal-emoji').textContent = emoji;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-msg').innerHTML = msg;
+  document.getElementById('modal').classList.add('show');
+}
+function modalClose() { document.getElementById('modal').classList.remove('show'); }
+
+// ============ CLASSIC ============
+const Classic = {
+  _timerId: null,
+  start() {
+    lastGame = () => Classic.start();
+    this.deck = shuffle(CARDS);
+    this.score = 0; this.streak = 0; this.lives = 3; this.qnum = 0; this.total = 15;
+    document.getElementById('c-qtotal').textContent = this.total;
+    showScreen('classic');
+    this.next();
+  },
+  next() {
+    if (this.qnum >= this.total || this.lives <= 0) return this.end();
+    this.qnum++;
+    if (!this.deck.length) this.deck = shuffle(CARDS);
+    this.current = this.deck.pop();
+    this.options = genMC(this.current);
+    this.locked = false;
+    document.getElementById('c-qnum').textContent = this.qnum;
+    document.getElementById('c-score').textContent = this.score;
+    document.getElementById('c-streak').textContent = this.streak;
+    document.getElementById('c-lives').textContent = '❤️'.repeat(this.lives) + '🖤'.repeat(3 - this.lives);
+    document.getElementById('c-question').textContent = this.current.def;
+    const grid = document.getElementById('c-answers');
+    grid.innerHTML = this.options.map((o, i) =>
+      `<button class="answer-btn" data-i="${i}"><span class="answer-letter">${String.fromCharCode(65+i)}</span>${o.term}</button>`
+    ).join('');
+    grid.querySelectorAll('.answer-btn').forEach(b =>
+      b.addEventListener('click', () => this.pick(parseInt(b.dataset.i)))
+    );
+    if (this._timerId) clearInterval(this._timerId);
+    document.getElementById('c-timer').style.width = '100%';
+    const start = performance.now(); const dur = 12000;
+    this._timerId = setInterval(() => {
+      const e = performance.now() - start;
+      document.getElementById('c-timer').style.width = Math.max(0, 100 - e/dur*100) + '%';
+      if (e >= dur) { clearInterval(this._timerId); if (!this.locked) this.pick(-1); }
+    }, 50);
+  },
+  pick(i) {
+    if (this.locked) return; this.locked = true;
+    clearInterval(this._timerId);
+    const btns = document.querySelectorAll('#c-answers .answer-btn');
+    btns.forEach(b => b.disabled = true);
+    const correctIdx = this.options.findIndex(o => o.term === this.current.term);
+    btns[correctIdx].classList.add('correct');
+    if (i === correctIdx) { this.score += 100 + this.streak * 20; this.streak++; }
+    else { if (i >= 0) btns[i].classList.add('wrong'); this.streak = 0; this.lives--; }
+    setTimeout(() => this.next(), 1200);
+  },
+  end() {
+    modalShow(this.lives > 0 ? '🎉' : '💀',
+      this.lives > 0 ? 'Quiz Complete!' : 'Out of lives!',
+      `Score: <strong>${this.score}</strong><br>Answered: <strong>${this.qnum} / ${this.total}</strong>`);
+  },
+};
+
+// ============ TOWER OF DOOM ============
+const Doom = {
+  ENEMIES: [
+    { name: 'GOBLIN', sprite: '👹', hp: 30, dmg: 10 },
+    { name: 'ORC', sprite: '👺', hp: 40, dmg: 12 },
+    { name: 'SKELETON', sprite: '💀', hp: 50, dmg: 15 },
+    { name: 'GHOST', sprite: '👻', hp: 60, dmg: 17 },
+    { name: 'WITCH', sprite: '🧙‍♀️', hp: 70, dmg: 20 },
+    { name: 'VAMPIRE', sprite: '🧛', hp: 85, dmg: 22 },
+    { name: 'DRAGON', sprite: '🐉', hp: 150, dmg: 28 },
+  ],
+  start() {
+    lastGame = () => Doom.start();
+    this.heroHp = 100; this.heroMax = 100;
+    this.floor = 1; this.streak = 0;
+    this.deck = shuffle(CARDS);
+    showScreen('doom');
+    this.startFloor();
+  },
+  startFloor() {
+    const e = this.ENEMIES[Math.min(this.floor - 1, this.ENEMIES.length - 1)];
+    this.enemy = { ...e }; this.enemyMax = e.hp;
+    document.getElementById('d-floor').textContent = this.floor;
+    document.getElementById('d-enemy-type').textContent = e.name;
+    document.getElementById('d-enemy').textContent = e.sprite;
+    document.getElementById('d-enemy-name').textContent = e.name;
+    this.updateBars();
+    this.log('A wild ' + e.name + ' appears!');
+    this.nextQ();
+  },
+  nextQ() {
+    if (!this.deck.length) this.deck = shuffle(CARDS);
+    this.current = this.deck.pop();
+    document.getElementById('d-question').textContent = this.current.def;
+    const inp = document.getElementById('d-input');
+    inp.value = ''; inp.disabled = false; inp.focus();
+  },
+  submit() {
+    if (!this.current) return;
+    const inp = document.getElementById('d-input');
+    const v = inp.value.trim(); if (!v) return;
+    inp.disabled = true;
+    if (matches(v, this.current)) {
+      this.streak++;
+      const dmg = 15 + Math.floor(this.streak / 3) * 5;
+      this.enemy.hp -= dmg;
+      this.log(`⚔ You hit ${this.enemy.name} for ${dmg}! ${this.streak >= 3 ? '🔥 STREAK x' + this.streak : ''}`);
+      this.flash('d-hero', 'atk-hero');
+      this.flash('d-enemy', 'hurt');
+      this.updateBars();
+      if (this.enemy.hp <= 0) setTimeout(() => this.winFloor(), 800);
+      else setTimeout(() => this.enemyTurn(), 1100);
+    } else {
+      this.streak = 0;
+      this.log(`✗ It was: ${this.current.term}`);
+      inp.classList.add('shake');
+      setTimeout(() => inp.classList.remove('shake'), 300);
+      setTimeout(() => this.enemyTurn(true), 900);
+    }
+  },
+  enemyTurn(missed = false) {
+    const dmg = this.enemy.dmg + (missed ? 5 : 0);
+    this.heroHp -= dmg;
+    this.log(`💢 ${this.enemy.name} hits you for ${dmg}!`);
+    this.flash('d-enemy', 'atk-enemy');
+    this.flash('d-hero', 'hurt');
+    this.updateBars();
+    if (this.heroHp <= 0) setTimeout(() => this.die(), 800);
+    else setTimeout(() => this.nextQ(), 1000);
+  },
+  winFloor() {
+    this.log(`🏆 Defeated ${this.enemy.name}!`);
+    this.heroHp = Math.min(this.heroMax, this.heroHp + 20);
+    this.updateBars();
+    this.floor++;
+    if (this.floor > this.ENEMIES.length) return this.victory();
+    setTimeout(() => this.startFloor(), 1500);
+  },
+  die() { modalShow('💀', 'Defeated!', `You fell on Floor <strong>${this.floor}</strong>.`); },
+  victory() { modalShow('👑', 'Tower Conquered!', `You slayed every floor including the Dragon. Legendary.`); },
+  flash(id, cls) {
+    const el = document.getElementById(id);
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    setTimeout(() => el.classList.remove(cls), 500);
+  },
+  updateBars() {
+    const h = Math.max(0, this.heroHp);
+    document.getElementById('d-hero-hp').style.width = (h / this.heroMax * 100) + '%';
+    document.getElementById('d-hero-hp-text').textContent = `${h}/${this.heroMax}`;
+    const e = Math.max(0, this.enemy.hp);
+    document.getElementById('d-enemy-hp').style.width = (e / this.enemyMax * 100) + '%';
+    document.getElementById('d-enemy-hp-text').textContent = `${e}/${this.enemyMax}`;
+  },
+  log(m) { document.getElementById('d-log').textContent = m; },
+};
+document.getElementById('d-submit').addEventListener('click', () => Doom.submit());
+document.getElementById('d-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); Doom.submit(); } });
+
+// ============ CRAZY KINGDOM ============
+// Flow:
+// 1. Round starts → first check for delayed events scheduled for this round
+// 2. New visitor appears with intro (character beside speech bubble)
+// 3. Vocab question appears
+// 4. Player answers MC
+// 5. Visitor reacts IMMEDIATELY (correct/wrong feedback in speech bubble)
+//    — but answer does NOT change stats
+// 6. After 1.4s, choices appear
+// 7. Player picks → stat change. Some choices schedule delayed events.
+// 8. Brief pause, next round
+const Kingdom = {
+  // Each scenario: visitor, name, intro, reactCorrect, reactWrong, choices
+  // Each choice: label, hint, effect, delayed?
+  //   effect: { pop, gold, happy, army } deltas
+  //   delayed: { rounds, visitor, name, message, effect }
+  SCENARIOS: [
+    {
+      visitor: '👨‍🌾', name: 'Farmer Bert',
+      intro: "The harvest was poor this year. We can't pay full taxes.",
+      reactCorrect: "Wise words, my king!",
+      reactWrong: "Hmm… you're not as clever as I'd hoped.",
+      choices: [
+        { label: '🌾 Lower their taxes', hint: '-10 Gold, +15 Happiness', effect: { gold: -10, happy: 15 } },
+        { label: '👑 Demand full payment', hint: '+15 Gold, -15 Happy', effect: { gold: 15, happy: -15 },
+          delayed: { rounds: 3, visitor: '👨‍🌾', name: 'Farmer Bert',
+            message: "Many families left, sire. They couldn't survive without help.", effect: { pop: -8 } } }
+      ]
+    },
+    {
+      visitor: '🐉', name: 'Ancient Dragon',
+      intro: "GIVE ME 30 GOLD OR I WILL BURN YOUR VILLAGE!",
+      reactCorrect: "A clever one. Smart choice ahead.",
+      reactWrong: "Pathetic. Choose, mortal.",
+      choices: [
+        { label: '💰 Pay the tribute', hint: '-30 Gold', effect: { gold: -30, happy: -3 } },
+        { label: '⚔️ Send the army!', hint: '-10 Army, +20 Happy if won', effect: { army: -10, happy: 20, gold: 20 },
+          delayed: { rounds: 5, visitor: '🐉', name: 'Vengeful Dragon',
+            message: "Did you think I was finished? More dragons come for revenge!", effect: { army: -10, pop: -5 } } }
+      ]
+    },
+    {
+      visitor: '🧙‍♂️', name: 'Wizard Theodorus',
+      intro: "I can enchant your walls — for 25 gold. They'll hold against any siege.",
+      reactCorrect: "You understand magic well!",
+      reactWrong: "Hmph, mortals never appreciate the arcane.",
+      choices: [
+        { label: '✨ Pay 25 gold for protection', hint: '-25 Gold', effect: { gold: -25 },
+          delayed: { rounds: 4, visitor: '🧙‍♂️', name: 'Wizard Theodorus',
+            message: "The walls held! Goblins were repelled at the gate.", effect: { army: 15, happy: 10 } } },
+        { label: '🚫 Decline the offer', hint: 'Nothing now', effect: { happy: -3 },
+          delayed: { rounds: 4, visitor: '👹', name: 'Goblin Raiders',
+            message: "Without protection, raiders breached the walls!", effect: { army: -15, pop: -10 } } }
+      ]
+    },
+    {
+      visitor: '🤴', name: 'Foreign Prince',
+      intro: "Let us form an alliance, your majesty. My army will defend yours.",
+      reactCorrect: "An educated ruler. I respect that.",
+      reactWrong: "An… interesting choice. Anyway.",
+      choices: [
+        { label: '🤝 Accept the alliance', hint: '+10 Army, +10 Happy', effect: { army: 10, happy: 10, gold: -5 },
+          delayed: { rounds: 6, visitor: '🤴', name: 'Foreign Prince',
+            message: "Our allies sent gifts as promised!", effect: { gold: 20, happy: 5 } } },
+        { label: '⚔️ Decline politely', hint: 'Slight happy boost', effect: { happy: 5 } }
+      ]
+    },
+    {
+      visitor: '💀', name: 'Hooded Stranger',
+      intro: "A plague spreads through the kingdom… act quickly or many will die.",
+      reactCorrect: "Knowledge will save you, king.",
+      reactWrong: "Ignorance is a deadly disease itself.",
+      choices: [
+        { label: '🏥 Build emergency clinics', hint: '-20 Gold, +15 Happy', effect: { gold: -20, happy: 15 } },
+        { label: '🏃 Quarantine the sick', hint: '+5 Gold (cheap), -5 Happy', effect: { gold: 5, happy: -5 },
+          delayed: { rounds: 2, visitor: '💀', name: 'The Plague',
+            message: "The plague spread anyway. Many didn't make it.", effect: { pop: -15, happy: -10 } } }
+      ]
+    },
+    {
+      visitor: '⚔️', name: 'Sir Aldric',
+      intro: "Let me lead your army into glorious battle, sire!",
+      reactCorrect: "A king who knows the art of war!",
+      reactWrong: "I'd hoped for more wisdom from my king.",
+      choices: [
+        { label: '🛡️ Yes, lead them', hint: '+15 Army, +10 Happy', effect: { army: 15, happy: 10 } },
+        { label: '👤 Stay in the castle', hint: '-5 Happy', effect: { happy: -5 } }
+      ]
+    },
+    {
+      visitor: '🧝', name: 'Elven Merchant',
+      intro: "I bring rare goods from elven lands. We could profit greatly together.",
+      reactCorrect: "An educated trader appreciates wisdom!",
+      reactWrong: "Maybe deals aren't for you, hm?",
+      choices: [
+        { label: '💎 Trade openly', hint: '+25 Gold, +5 Happy', effect: { gold: 25, happy: 5 } },
+        { label: '🚫 Refuse — too risky', hint: 'Nothing', effect: {} }
+      ]
+    },
+    {
+      visitor: '👹', name: 'Goblin Scout',
+      intro: "A horde marches on your eastern border! What will you do, king?",
+      reactCorrect: "A king with a mind for battle!",
+      reactWrong: "Ah. Well, choose anyway.",
+      choices: [
+        { label: '⚔️ March to meet them', hint: '-10 Army, +15 Happy', effect: { army: -10, happy: 15 } },
+        { label: '🏰 Hide and hope', hint: 'Nothing now', effect: { happy: -5 },
+          delayed: { rounds: 2, visitor: '👹', name: 'Goblin Horde',
+            message: "The horde reached us. They pillaged everything.", effect: { gold: -30, pop: -15, army: -10 } } }
+      ]
+    },
+    {
+      visitor: '🎭', name: 'Bard Cassio',
+      intro: "A grand festival could lift the kingdom's spirits, your highness!",
+      reactCorrect: "Such cultured talk!",
+      reactWrong: "You wound my poetic heart.",
+      choices: [
+        { label: '🎉 Throw the festival', hint: '-15 Gold, +25 Happy', effect: { gold: -15, happy: 25, pop: 5 } },
+        { label: '😒 Not now, bard', hint: 'Slight save', effect: { gold: 3, happy: -5 } }
+      ]
+    },
+    {
+      visitor: '👻', name: 'Restless Spirit',
+      intro: "Free my soul, your majesty, or face the haunting.",
+      reactCorrect: "You honor the spirits with knowledge!",
+      reactWrong: "Foolish living being.",
+      choices: [
+        { label: '🕯️ Hold a ceremony', hint: '-10 Gold, +20 Happy', effect: { gold: -10, happy: 20 } },
+        { label: '😤 Ignore the ghost', hint: 'Nothing', effect: {},
+          delayed: { rounds: 3, visitor: '👻', name: 'Vengeful Spirit',
+            message: "The haunting spread. People flee in terror!", effect: { pop: -10, happy: -20 } } }
+      ]
+    },
+    {
+      visitor: '🏴‍☠️', name: 'Pirate Captain',
+      intro: "Pay us off, or we plunder your ports. 25 gold, no questions.",
+      reactCorrect: "A smart king. Choose well.",
+      reactWrong: "Idiots are easy to rob.",
+      choices: [
+        { label: '💰 Pay them 25 gold', hint: '-25 Gold', effect: { gold: -25 } },
+        { label: '⚓ Fight back!', hint: '-10 Army, +30 Gold if won', effect: { army: -10, gold: 30, happy: 10 },
+          delayed: { rounds: 5, visitor: '🏴‍☠️', name: 'Pirate Fleet',
+            message: "The pirates returned with reinforcements!", effect: { gold: -20, army: -10 } } }
+      ]
+    },
+    {
+      visitor: '🦄', name: 'Wise Unicorn',
+      intro: "Grant me sanctuary in your woods, and I'll bless your lands.",
+      reactCorrect: "A learned king deserves blessings.",
+      reactWrong: "Knowledge is the deepest magic.",
+      choices: [
+        { label: '🌳 Protect the unicorn', hint: '+10 Happy now', effect: { happy: 10 },
+          delayed: { rounds: 4, visitor: '🦄', name: 'Wise Unicorn',
+            message: "My blessing brings prosperity to your lands.", effect: { pop: 20, happy: 15, gold: 15 } } },
+        { label: '🏹 Hunt for its horn', hint: '+40 Gold, -25 Happy', effect: { gold: 40, happy: -25, pop: -5 } }
+      ]
+    },
+    {
+      visitor: '🧓', name: 'Old Sage',
+      intro: "Build a great library — invest in the minds of your people!",
+      reactCorrect: "Now THAT is a true scholar's answer!",
+      reactWrong: "And here I had hopes for your wisdom.",
+      choices: [
+        { label: '📚 Fund the library', hint: '-20 Gold now', effect: { gold: -20, happy: 5 },
+          delayed: { rounds: 5, visitor: '🧓', name: 'Old Sage',
+            message: "Your people grew wiser. Wealth and joy follow!", effect: { gold: 25, happy: 20, pop: 10 } } },
+        { label: '🏛️ Build a temple instead', hint: '-20 Gold, +15 Happy', effect: { gold: -20, happy: 15 } }
+      ]
+    },
+    {
+      visitor: '🧞', name: 'Genie of the Lamp',
+      intro: "I grant one wish — choose wisely, your majesty.",
+      reactCorrect: "A king with depth! I'm impressed.",
+      reactWrong: "Hmph. Maybe wisdom isn't your wish.",
+      choices: [
+        { label: '💰 Wish for instant gold', hint: '+50 Gold', effect: { gold: 50 } },
+        { label: '👥 Wish for prosperity', hint: '+15 Pop, +15 Happy', effect: { pop: 15, happy: 15 } }
+      ]
+    },
+    {
+      visitor: '🏃', name: 'Royal Messenger',
+      intro: "Bandits raid the northern villages, sire! Quick — decide!",
+      reactCorrect: "Decisive AND smart!",
+      reactWrong: "Your majesty… please answer correctly next time.",
+      choices: [
+        { label: '🏹 Hunt them down', hint: '-5 Army, +15 Gold', effect: { army: -5, gold: 15, happy: 10 } },
+        { label: '💰 Pay them off', hint: '-25 Gold', effect: { gold: -25, happy: -3 },
+          delayed: { rounds: 3, visitor: '🏃', name: 'Royal Messenger',
+            message: "The bandits told others you'd pay. Now more come!", effect: { gold: -20 } } }
+      ]
+    },
+    {
+      visitor: '🥖', name: 'Hungry Beggar',
+      intro: "Please, your majesty… spare some bread for the starving?",
+      reactCorrect: "A compassionate AND smart king!",
+      reactWrong: "Even the beggars know more than this king.",
+      choices: [
+        { label: '🍞 Open the granaries', hint: '-10 Gold, +20 Happy', effect: { gold: -10, happy: 20, pop: 5 } },
+        { label: '🚪 Send them away', hint: 'Nothing', effect: { happy: -10 },
+          delayed: { rounds: 3, visitor: '🥖', name: 'Starving Mob',
+            message: "Hunger turned to anger. A small uprising broke out!", effect: { happy: -15, army: -5 } } }
+      ]
+    },
+    {
+      visitor: '🧟', name: 'Necromancer',
+      intro: "Hire me, and I will raise an undead army for you.",
+      reactCorrect: "Smart enough to know dark arts are dangerous?",
+      reactWrong: "Stupid king will likely embrace darkness.",
+      choices: [
+        { label: '💀 Embrace the dark arts', hint: '+30 Army, -20 Happy', effect: { army: 30, happy: -20 },
+          delayed: { rounds: 5, visitor: '🧟', name: 'Risen Dead',
+            message: "The undead grew restless. They attack the living!", effect: { pop: -15, army: -15, happy: -10 } } },
+        { label: '⚔️ Drive him out', hint: '+10 Happy', effect: { happy: 10 } }
+      ]
+    },
+    {
+      visitor: '👵', name: 'Witch Hilda',
+      intro: "A potion that doubles your gold… for 30 gold. Take it or leave it.",
+      reactCorrect: "Clever enough to spot a deal.",
+      reactWrong: "Sleek mind? Not quite, your majesty.",
+      choices: [
+        { label: '🧪 Buy the potion', hint: '-30 Gold', effect: { gold: -30 },
+          delayed: { rounds: 2, visitor: '👵', name: 'Witch Hilda',
+            message: "The potion worked! Your gold has doubled.", effect: { gold: 80 } } },
+        { label: '🚫 Refuse — sounds like a scam', hint: 'Nothing', effect: { gold: 3 } }
+      ]
+    },
+  ],
+
+  start() {
+    lastGame = () => Kingdom.start();
+    this.stats = { pop: 50, gold: 50, happy: 50, army: 30 };
+    this.round = 0; this.maxRounds = 20; this.goal = 100;
+    this.deck = shuffle(CARDS);
+    this.scenarioDeck = shuffle(this.SCENARIOS);
+    this.delayed = []; // { triggerRound, visitor, name, message, effect }
+    showScreen('kingdom');
+    this.updateStats();
+    this.beginRound();
+  },
+
+  beginRound() {
+    this.round++;
+    if (this.round > this.maxRounds) return this.win();
+    document.getElementById('k-round').textContent = this.round;
+    document.getElementById('k-rounds').textContent = this.maxRounds;
+    document.getElementById('k-progress').style.width = (this.stats.pop / this.goal * 100) + '%';
+
+    // Check for delayed events triggering this round
+    const triggered = this.delayed.filter(e => e.triggerRound === this.round);
+    this.delayed = this.delayed.filter(e => e.triggerRound !== this.round);
+    if (triggered.length) {
+      this.playDelayed(triggered, () => this.startNewScenario());
+    } else {
+      this.startNewScenario();
+    }
+  },
+
+  playDelayed(events, done) {
+    const ev = events.shift();
+    document.getElementById('k-portrait').textContent = ev.visitor;
+    document.getElementById('k-portrait').className = 'character-portrait';
+    document.getElementById('k-name').textContent = ev.name;
+    document.getElementById('k-text').textContent = ev.message;
+    document.getElementById('k-feedback').style.display = 'none';
+    document.getElementById('k-bubble').className = 'speech-bubble delayed';
+    document.getElementById('k-choices').style.display = 'none';
+    // Auto-apply effects
+    setTimeout(() => {
+      Object.entries(ev.effect).forEach(([k, v]) => {
+        this.stats[k] = Math.max(0, Math.min(150, this.stats[k] + v));
+        this.bumpStat(k, v);
+      });
+      this.updateStats();
+      setTimeout(() => {
+        if (this.gameOver()) return;
+        if (events.length) this.playDelayed(events, done);
+        else done();
+      }, 1500);
+    }, 1800);
+  },
+
+  startNewScenario() {
+    if (!this.scenarioDeck.length) this.scenarioDeck = shuffle(this.SCENARIOS);
+    this.scenario = this.scenarioDeck.pop();
+    document.getElementById('k-portrait').textContent = this.scenario.visitor;
+    document.getElementById('k-portrait').className = 'character-portrait';
+    document.getElementById('k-name').textContent = this.scenario.name;
+    document.getElementById('k-text').textContent = this.scenario.intro;
+    document.getElementById('k-feedback').style.display = 'none';
+    document.getElementById('k-bubble').className = 'speech-bubble';
+    document.getElementById('k-choices').style.display = 'none';
+
+    // Brief pause to let the player read the visitor's intro, then question takes over the screen
+    setTimeout(() => this.showFullscreenQuestion(), 1800);
+  },
+
+  showFullscreenQuestion() {
+    this.wrongAttempts = 0;
+    this.answered = false;
+    // Mirror the character + their ask at the top of the fullscreen so context is preserved
+    document.getElementById('fsq-portrait').textContent = this.scenario.visitor;
+    document.getElementById('fsq-portrait').className = 'character-portrait';
+    document.getElementById('fsq-name').textContent = this.scenario.name;
+    document.getElementById('fsq-intro').textContent = this.scenario.intro;
+    document.getElementById('fsq-bubble').className = 'speech-bubble';
+    this.loadFsqQuestion();
+    document.getElementById('fsq').classList.add('show');
+  },
+
+  loadFsqQuestion() {
+    if (!this.deck.length) this.deck = shuffle(CARDS);
+    this.currentCard = this.deck.pop();
+    this.options = genMC(this.currentCard);
+    document.getElementById('fsq-question').textContent = this.currentCard.def;
+    const grid = document.getElementById('fsq-answers');
+    grid.innerHTML = this.options.map((o, i) =>
+      `<button class="answer-btn" data-i="${i}"><span class="answer-letter">${String.fromCharCode(65+i)}</span>${o.term}</button>`
+    ).join('');
+    grid.querySelectorAll('.answer-btn').forEach(b =>
+      b.addEventListener('click', () => this.answer(parseInt(b.dataset.i)))
+    );
+  },
+
+  answer(i) {
+    if (this.answered) return;
+    const correctIdx = this.options.findIndex(o => o.term === this.currentCard.term);
+    const correct = (i === correctIdx);
+    const btns = document.querySelectorAll('#fsq-answers .answer-btn');
+    btns.forEach(b => b.disabled = true);
+    btns[correctIdx].classList.add('correct');
+    if (!correct && i >= 0) btns[i].classList.add('wrong');
+
+    if (!correct) {
+      this.wrongAttempts++;
+      setTimeout(() => this.loadFsqQuestion(), 1100);
+      return;
+    }
+
+    this.answered = true;
+    setTimeout(() => {
+      document.getElementById('fsq').classList.remove('show');
+      setTimeout(() => this.showReaction(), 380);
+    }, 1100);
+  },
+
+  showReaction() {
+    const struggled = this.wrongAttempts > 0;
+    const portrait = document.getElementById('k-portrait');
+    const bubble = document.getElementById('k-bubble');
+    portrait.classList.add(struggled ? 'angry' : 'happy');
+    bubble.classList.add(struggled ? 'wrong' : 'correct');
+    document.getElementById('k-text').textContent = struggled ? this.scenario.reactWrong : this.scenario.reactCorrect;
+    document.getElementById('k-feedback').style.display = 'none';
+    setTimeout(() => this.showChoices(), 1500);
+  },
+
+  showChoices() {
+    const c = document.getElementById('k-choices');
+    c.style.display = 'flex';
+    c.innerHTML = this.scenario.choices.map((ch, i) =>
+      `<button class="choice-btn" data-i="${i}">${ch.label}</button>`
+    ).join('');
+    c.querySelectorAll('.choice-btn').forEach(b =>
+      b.addEventListener('click', () => this.chooseAction(parseInt(b.dataset.i)))
+    );
+  },
+
+  chooseAction(i) {
+    const choice = this.scenario.choices[i];
+    document.querySelectorAll('#k-choices .choice-btn').forEach(b => b.disabled = true);
+    // Apply immediate effect
+    Object.entries(choice.effect || {}).forEach(([k, v]) => {
+      this.stats[k] = Math.max(0, Math.min(150, this.stats[k] + v));
+      this.bumpStat(k, v);
+    });
+    this.updateStats();
+    // Schedule delayed event if any
+    if (choice.delayed) {
+      this.delayed.push({
+        triggerRound: this.round + choice.delayed.rounds,
+        visitor: choice.delayed.visitor,
+        name: choice.delayed.name,
+        message: choice.delayed.message,
+        effect: choice.delayed.effect,
+      });
+    }
+    setTimeout(() => {
+      if (this.gameOver()) return;
+      this.beginRound();
+    }, 1700);
+  },
+
+  gameOver() {
+    if (this.stats.pop <= 0 || this.stats.gold <= 0 || this.stats.happy <= 0 || this.stats.army <= 0) {
+      this.fail();
+      return true;
+    }
+    if (this.stats.pop >= this.goal) {
+      this.win();
+      return true;
+    }
+    return false;
+  },
+
+  bumpStat(key, delta) {
+    if (!delta) return;
+    const el = document.getElementById('k-' + key);
+    if (!el) return;
+    const dir = delta > 0 ? 'up' : 'down';
+    el.classList.remove('bump', 'up', 'down');
+    void el.offsetWidth;
+    el.classList.add('bump', dir);
+    const d = document.createElement('div');
+    d.className = 'k-stat-delta ' + dir;
+    d.textContent = (delta > 0 ? '+' : '') + delta;
+    el.appendChild(d);
+    setTimeout(() => { el.classList.remove('bump', 'up', 'down'); d.remove(); }, 1600);
+  },
+
+  updateStats() {
+    document.getElementById('k-pop-val').textContent = this.stats.pop;
+    document.getElementById('k-gold-val').textContent = this.stats.gold;
+    document.getElementById('k-happy-val').textContent = this.stats.happy;
+    document.getElementById('k-army-val').textContent = this.stats.army;
+  },
+
+  fail() {
+    const dead = Object.entries(this.stats).find(([k,v]) => v <= 0);
+    const reason = { pop: 'Your kingdom is empty.', gold: 'You are bankrupt.', happy: 'Your people revolted.', army: 'Your defenses fell.' }[dead[0]];
+    modalShow('💀', 'Kingdom Fallen', `${reason}<br>Survived <strong>${this.round}</strong> rounds.`);
+  },
+  win() {
+    if (this.stats.pop >= this.goal) {
+      modalShow('👑', 'Long Live the King!', `Your kingdom thrives — <strong>${this.stats.pop}</strong> citizens.<br>Rounds survived: <strong>${this.round}</strong>`);
+    } else {
+      modalShow('🏰', '20 Rounds Survived', `Your reign is over. Population: <strong>${this.stats.pop}</strong>`);
+    }
+  },
+};
+
+// ============ GOLD QUEST ============
+// Flow: pick a chest → answer question → correct unlocks the chest, wrong = nothing
+const GoldQuest = {
+  CHEST_CONTENTS: [
+    { emoji: '🪙',   text: '+50 Gold',   gold: 50,  weight: 30 },
+    { emoji: '💰',  text: '+100 Gold',  gold: 100, weight: 24 },
+    { emoji: '💎',  text: '+200 Gold',  gold: 200, weight: 15 },
+    { emoji: '👑',  text: 'JACKPOT +400 Gold', gold: 400, weight: 6 },
+    { emoji: '💣',  text: '-75 Gold (Bomb!)', gold: -75, weight: 12 },
+    { emoji: '☠️',  text: '-150 Gold (Curse)', gold: -150, weight: 5 },
+    { emoji: '🐀',  text: 'A rat. Nothing.', gold: 0, weight: 8 },
+  ],
+  start() {
+    lastGame = () => GoldQuest.start();
+    this.gold = 200; this.round = 0; this.totalRounds = 12; this.goal = 1500;
+    this.deck = shuffle(CARDS);
+    document.getElementById('gq-rounds').textContent = this.totalRounds;
+    document.getElementById('gq-goal').textContent = this.goal;
+    showScreen('goldquest');
+    this.updateUI();
+    this.nextRound();
+  },
+  nextRound() {
+    this.round++;
+    if (this.round > this.totalRounds) return this.end();
+    document.getElementById('gq-round').textContent = this.round;
+    document.getElementById('gq-chest-phase').style.display = '';
+    document.getElementById('gq-question-phase').style.display = 'none';
+    document.getElementById('gq-reveal-phase').style.display = 'none';
+    this.chestPool = [this.pickChest(), this.pickChest(), this.pickChest()];
+    const chests = document.getElementById('gq-chests');
+    chests.innerHTML = this.chestPool.map((_, i) =>
+      `<div class="chest" data-i="${i}">🎁</div>`
+    ).join('');
+    chests.querySelectorAll('.chest').forEach(el =>
+      el.addEventListener('click', () => this.pickChestAction(parseInt(el.dataset.i)))
+    );
+  },
+  pickChest() {
+    const total = this.CHEST_CONTENTS.reduce((s, c) => s + c.weight, 0);
+    let r = Math.random() * total;
+    for (const c of this.CHEST_CONTENTS) {
+      r -= c.weight;
+      if (r <= 0) return c;
+    }
+    return this.CHEST_CONTENTS[0];
+  },
+  pickChestAction(i) {
+    this.chosenChest = this.chestPool[i];
+    document.querySelectorAll('#gq-chests .chest').forEach((el, idx) => {
+      el.classList.add('disabled');
+      if (idx === i) el.classList.add('picked');
+    });
+    setTimeout(() => this.askQ(), 600);
+  },
+  askQ() {
+    document.getElementById('gq-chest-phase').style.display = 'none';
+    document.getElementById('gq-question-phase').style.display = '';
+    if (!this.deck.length) this.deck = shuffle(CARDS);
+    this.current = this.deck.pop();
+    this.options = genMC(this.current);
+    this.locked = false;
+    document.getElementById('gq-question').textContent = this.current.def;
+    const grid = document.getElementById('gq-answers');
+    grid.innerHTML = this.options.map((o, i) =>
+      `<button class="answer-btn" data-i="${i}"><span class="answer-letter">${String.fromCharCode(65+i)}</span>${o.term}</button>`
+    ).join('');
+    grid.querySelectorAll('.answer-btn').forEach(b =>
+      b.addEventListener('click', () => this.pick(parseInt(b.dataset.i)))
+    );
+  },
+  pick(i) {
+    if (this.locked) return; this.locked = true;
+    const btns = document.querySelectorAll('#gq-answers .answer-btn');
+    btns.forEach(b => b.disabled = true);
+    const correctIdx = this.options.findIndex(o => o.term === this.current.term);
+    btns[correctIdx].classList.add('correct');
+    const correct = (i === correctIdx);
+    if (!correct && i >= 0) btns[i].classList.add('wrong');
+    setTimeout(() => this.reveal(correct), 1300);
+  },
+  reveal(correct) {
+    document.getElementById('gq-question-phase').style.display = 'none';
+    document.getElementById('gq-reveal-phase').style.display = '';
+    if (correct) {
+      document.getElementById('gq-reveal-emoji').textContent = this.chosenChest.emoji;
+      document.getElementById('gq-reveal-text').textContent = this.chosenChest.text;
+      document.getElementById('gq-reveal-sub').textContent = this.chosenChest.gold >= 0 ? '✓ You got it!' : '😬 Ouch.';
+      this.gold = Math.max(0, this.gold + this.chosenChest.gold);
+    } else {
+      document.getElementById('gq-reveal-emoji').textContent = '🔒';
+      document.getElementById('gq-reveal-text').textContent = 'Chest stays locked.';
+      document.getElementById('gq-reveal-sub').textContent = `It would have been: ${this.chosenChest.emoji} ${this.chosenChest.text}`;
+    }
+    this.updateUI();
+    setTimeout(() => this.nextRound(), 2200);
+  },
+  updateUI() {
+    document.getElementById('gq-gold').textContent = this.gold;
+    document.getElementById('gq-progress').style.width = Math.min(100, this.gold / this.goal * 100) + '%';
+  },
+  end() {
+    const won = this.gold >= this.goal;
+    modalShow(won ? '👑' : '🪙',
+      won ? 'Quest Complete!' : 'Quest Ended',
+      `Final gold: <strong>${this.gold}</strong> 🪙<br>Goal was <strong>${this.goal}</strong>${won ? '<br>🎉 You hit the goal!' : ''}`);
+  },
+};
+
+// ============ CAFÉ ============
+const Cafe = {
+  CUSTOMER_EMOJI: ['🧑', '👩', '👨‍🦱', '👵', '👴', '👩‍🦰', '👨‍🦳', '🧓', '👨', '👱‍♀️', '🧔', '👩‍🦱'],
+  ORDERS: ['Cappuccino', 'Latte', 'Espresso', 'Mocha', 'Americano', 'Croissant', 'Bagel', 'Muffin', 'Scone', 'Hot chocolate', 'Iced tea', 'Lemonade'],
+  _timerId: null, _custTimerId: null,
+  start() {
+    lastGame = () => Cafe.start();
+    this.money = 0; this.served = 0; this.lost = 0; this.streak = 0;
+    this.shiftLength = 90 * 1000; // 90s shift
+    this.shiftStart = performance.now();
+    this.deck = shuffle(CARDS);
+    showScreen('cafe');
+    this.updateUI();
+    this.spawnCustomer();
+    if (this._timerId) clearInterval(this._timerId);
+    this._timerId = setInterval(() => this.tickShift(), 100);
+  },
+  tickShift() {
+    const elapsed = performance.now() - this.shiftStart;
+    const pct = Math.max(0, 100 - elapsed / this.shiftLength * 100);
+    document.getElementById('cafe-timer').style.width = pct + '%';
+    if (elapsed >= this.shiftLength) {
+      clearInterval(this._timerId);
+      if (this._custTimerId) clearInterval(this._custTimerId);
+      setTimeout(() => this.end(), 500);
+    }
+  },
+  spawnCustomer() {
+    if (!this.deck.length) this.deck = shuffle(CARDS);
+    this.current = this.deck.pop();
+    this.options = genMC(this.current);
+    this.locked = false;
+
+    const emoji = pick(this.CUSTOMER_EMOJI);
+    const order = pick(this.ORDERS);
+
+    const row = document.getElementById('cafe-customer-row');
+    row.innerHTML = `
+      <div class="cafe-customer serving">
+        <div class="customer-bubble">${order}!</div>
+        <div class="customer-emoji">${emoji}</div>
+        <div class="customer-timer"><div class="customer-timer-fill" id="cafe-cust-timer-fill" style="width:100%"></div></div>
+      </div>
+    `;
+
+    document.getElementById('cafe-question').textContent = this.current.def;
+    const grid = document.getElementById('cafe-answers');
+    grid.innerHTML = this.options.map((o, i) =>
+      `<button class="answer-btn" data-i="${i}"><span class="answer-letter">${String.fromCharCode(65+i)}</span>${o.term}</button>`
+    ).join('');
+    grid.querySelectorAll('.answer-btn').forEach(b =>
+      b.addEventListener('click', () => this.pick(parseInt(b.dataset.i)))
+    );
+
+    // Per-customer timer
+    if (this._custTimerId) clearInterval(this._custTimerId);
+    const custDur = 9000;
+    const custStart = performance.now();
+    this._custTimerId = setInterval(() => {
+      const e = performance.now() - custStart;
+      const fill = document.getElementById('cafe-cust-timer-fill');
+      if (fill) fill.style.width = Math.max(0, 100 - e / custDur * 100) + '%';
+      if (e >= custDur) {
+        clearInterval(this._custTimerId);
+        if (!this.locked) this.pick(-1);
+      }
+    }, 80);
+  },
+  pick(i) {
+    if (this.locked) return; this.locked = true;
+    clearInterval(this._custTimerId);
+    const btns = document.querySelectorAll('#cafe-answers .answer-btn');
+    btns.forEach(b => b.disabled = true);
+    const correctIdx = this.options.findIndex(o => o.term === this.current.term);
+    btns[correctIdx].classList.add('correct');
+    const correct = (i === correctIdx);
+    const cust = document.querySelector('.cafe-customer');
+    if (correct) {
+      this.served++;
+      this.streak++;
+      const tip = 10 + Math.floor(this.streak / 3) * 5;
+      this.money += tip;
+      const emojiEl = cust.querySelector('.customer-emoji');
+      emojiEl.classList.add('happy');
+      cust.querySelector('.customer-bubble').textContent = `+$${tip} 😊`;
+      setTimeout(() => cust.classList.add('served'), 400);
+    } else {
+      if (i >= 0) btns[i].classList.add('wrong');
+      this.lost++;
+      this.streak = 0;
+      cust.querySelector('.customer-bubble').textContent = `😡`;
+      cust.querySelector('.customer-bubble').style.background = '#fecaca';
+      cust.classList.add('angry');
+    }
+    this.updateUI();
+    setTimeout(() => {
+      // Don't spawn if shift is over
+      if (performance.now() - this.shiftStart < this.shiftLength) this.spawnCustomer();
+    }, 900);
+  },
+  updateUI() {
+    document.getElementById('cafe-money').textContent = this.money;
+    document.getElementById('cafe-served').textContent = this.served;
+    document.getElementById('cafe-lost').textContent = this.lost;
+    document.getElementById('cafe-streak').textContent = this.streak;
+  },
+  end() {
+    const stars = this.served >= 20 ? '⭐⭐⭐' : this.served >= 12 ? '⭐⭐' : this.served >= 6 ? '⭐' : '';
+    modalShow('☕', 'Shift Complete!',
+      `Earnings: <strong>$${this.money}</strong><br>Served: <strong>${this.served}</strong> · Lost: <strong>${this.lost}</strong>${stars ? '<br>' + stars : ''}`);
+  },
+};
+
+// ============ WORD BANK ============
+const WordBank = {
+  init() {
+    const list = document.getElementById('wb-list');
+    list.innerHTML = CARDS.map((c, i) =>
+      `<div class="wb-item" data-i="${i}">
+        <div class="wb-term">${c.term}</div>
+        <div class="wb-def">${c.def}</div>
+      </div>`
+    ).join('');
+    list.addEventListener('click', e => {
+      const item = e.target.closest('.wb-item');
+      if (item) item.classList.toggle('open');
+    });
+    document.getElementById('wb-count').textContent = CARDS.length + ' terms';
+    document.getElementById('wb-search').addEventListener('input', e => this.filter(e.target.value));
+  },
+  filter(q) {
+    const query = q.toLowerCase().trim();
+    let visible = 0;
+    document.querySelectorAll('.wb-item').forEach(el => {
+      const i = parseInt(el.dataset.i);
+      const c = CARDS[i];
+      const match = !query || c.term.toLowerCase().includes(query) || c.def.toLowerCase().includes(query);
+      el.style.display = match ? '' : 'none';
+      if (match) visible++;
+    });
+    document.getElementById('wb-count').textContent = visible + (visible === 1 ? ' term' : ' terms');
+  },
+};
+WordBank.init();
+</script>
+</body>
+</html>
